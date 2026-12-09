@@ -40,7 +40,9 @@ REMOVE = ["tools/特效型錄/clips", "tools/特效型錄/posters", "tools/特�
           "素材庫/b-roll/claude-code-對話畫面-直式填滿.mp4", "素材庫/b-roll/claude-code-對話畫面.mp4",
           "素材庫/b-roll/claude-code-終端機操作.mp4",
           # 下架的音效（v0.8.3）：說明書已不再指到它們，學員電腦上的舊檔也清掉
-          "素材庫/預設包/音效/4-電影感/impact-bass-1.mp3", "素材庫/預設包/音效/4-電影感/impact-bass-2.mp3"]
+          "素材庫/預設包/音效/4-電影感/impact-bass-1.mp3", "素材庫/預設包/音效/4-電影感/impact-bass-2.mp3",
+          # 下架的紙霧轉場（v0.8.7 誤帶出去，Jake 2026-12-08 看過說像假的）
+          "素材庫/預設包/轉場素材/紙霧-1.png", "tools/freecut/helpers/make_paper_mist.py"]
 
 
 def remove_private():

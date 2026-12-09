@@ -279,32 +279,6 @@ def r_lens_blur(A, B, T, D, u):
     ]
 
 
-MIST_ASSET = "素材庫/預設包/轉場素材/紙霧-1.png"   # make_paper_mist.py 產生,1080x2600
-MIST_RATIO = 2600 / 1080                            # 長條高 / 寬
-
-
-def r_mist(A, B, T, D, u):
-    """紙霧轉場(2026-11-27,改寫自 Lemo-Opuscar watercolor 的 drawMist,MIT,授權見 make_paper_mist.py):
-    一張波浪邊的水彩紙從畫面底下升上來,前面帶一層半透明的霧。紙在正中間停一下、整個蓋住時換畫面,
-    再往上離開,新畫面從底下露出來。整個畫面被紙蓋住才切,同一個講者換段落也能用。"""
-    import shutil
-    src = Path(sfx_cues.KIT) / MIST_ASSET
-    dst = Path(BASE_DIR) / "tx-mist-1.png"
-    if not dst.exists():
-        shutil.copyfile(src, dst)
-    bh = round(W * MIST_RATIO)          # 長條實際高度(橫式 1920 寬也照比例)
-    mid = round((H - bh) / 2)           # 長條置中 = 整個蓋住
-    up, rest = 0.48 * D, 0.04 * D       # 升上來 / 停住 / 離開(= up)。v1 停 0.12 + power2,整片空白紙 0.4 秒太久
-    html = (f'<img id="{u}-ms" class="clip" src="tx-mist-1.png" data-start="{_n(T)}" data-duration="{_n(D)}" '
-            f'data-track-index="70" style="position:absolute; left:0; top:0; width:{W}px; height:{bh}px; z-index:6;">')
-    return html, [
-        f'tl.set("{B}", {{ opacity: 0, x: 0, zIndex: 2 }}, {_n(T)}); tl.set("{A}", {{ zIndex: 1 }}, {_n(T)});',
-        f'tl.fromTo("#{u}-ms", {{ y: {H} }}, {{ y: {mid}, duration: {_n(up)}, ease: "power1.out", immediateRender: false }}, {_n(T)});',
-        f'tl.set("{A}", {{ opacity: 0 }}, {_n(T + 0.5 * D)}); tl.set("{B}", {{ opacity: 1 }}, {_n(T + 0.5 * D)});',
-        f'tl.to("#{u}-ms", {{ y: {-bh}, duration: {_n(up)}, ease: "power1.in" }}, {_n(T + up + rest)});',
-    ]
-
-
 # name: (fn, 來源 showcase, 預設 D, 適合 a/b/c, 預設音效, 畫面變化在 D 的哪裡(對音效峰值), 需要黑底)
 # 2026-10-21:shutter / card-flip / blinds / zoom / wipe 換成 教練 下載的專用音效
 RECIPES = {
@@ -321,7 +295,6 @@ RECIPES = {
     "wipe":         (r_wipe,         "自製(Edge Wipe)",                         0.45, "b c",   "swipe",          0.5,  False),
     "lens-blur":    (r_lens_blur,    "自製(Lens Defocus,照真鏡頭失焦)",        0.4,  "a b c", "whoosh-soft",    0.5,  True),
     "leak":         (r_leak,         "真漏光素材(教練 2026-10-21 下載)",       0.37, "a b c", "film-burn",      0.27, False),
-    "mist":         (r_mist,         "Lemo-Opuscar watercolor 紙霧(MIT,試做中)", 0.8, "a b c", "paper-slide",   0.5,  False),
 }
 
 # ------------------------------------------------------------------ building blocks
