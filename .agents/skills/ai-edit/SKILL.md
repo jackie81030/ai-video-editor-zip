@@ -560,7 +560,7 @@ GSAP 疊層,跟字幕同一個 composition。**提案裡用到特效工具箱的
 - 收起來的:`zoom`(跟失焦看起來一樣)、`shutter`(教練 不喜歡)、`blinds`、`blur-ripple`。
 - **進出 b-roll / 全螢幕字卡**:`into="broll:檔名"`(先把素材庫的檔複製進 `captions/`)或 `into="card:小標|大字"`,一定要給 `hold` 跟 `back`。b-roll 要夠長:進 + 停 + 回 ≤ b-roll 秒數(不夠會直接報錯)。
 - 一支 2-3 個,放在真的換話題的地方,不是每個剪點都放。
-- **一定要讀它印出的紀錄**:`SHIFT` / `REMOVE` / `MOVE` / `FADE` 是它自動做的;`HIDDEN` = 特效被 b-roll/字卡蓋住,自己決定搬不搬;`MANUAL` 要手改。字幕(含兩行字幕、螢光筆)永遠在轉場上面、不動。
+- **一定要讀它印出的紀錄**:`SHIFT` / `REMOVE` / `MOVE` / `FADE` / `CARRY` 是它自動做的(`CARRY` = 放大到剪接點、轉場也從那裡開始:放大留著,轉場帶回 1.0);`HIDDEN` = 特效被 b-roll/字卡蓋住,自己決定搬不搬;`MANUAL` 要手改。字幕(含兩行字幕、螢光筆)永遠在轉場上面、不動。
 - 音效:回傳的 `cues` 用 `sfx_cues.save("sfx_cues.json", "轉場", cues)` 存,跟兩行字幕同一份,**一樣算在整支音效額度裡**。額度不夠時 spec 加 `back_sfx=False`(回程不配)或 `sfx=False`。
 - render 前跑 `$PY $H/transitions.py check <captions 資料夾>`,不是 OK 不准 render。加完 snapshot:轉場前、正中間、轉場後各一格拼一張自己檢查(card-flip 正中間全黑是正常的,挑 1/3 的位置截)。
 

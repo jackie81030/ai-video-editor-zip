@@ -34,6 +34,9 @@ transitions.py — 在 ai-edit 口播 composition 加「轉場」(換段落、�
 
 碰撞規則(#3,自動):特效「進場」落在任何轉場忙碌區間 [T, T+D] → 往後推到 T+D+0.1。
   - 剪接點上的推鏡(stepZoom)直接拿掉(轉場取代它);跨過 T 的 #a-roll 運鏡改成在 T 前做完。
+  - 瞬間放大 zoom(origin, 倍數, 進, 出) 看的是「進」的時間:進在轉場上 → 拿掉;只有「出」碰到轉場(放大到剪接點、
+    轉場也從那個剪接點開始)→ 放大留著,出點對齊轉場開頭,轉場的出場畫面帶著同樣的放大,由轉場帶回 1.0(記 CARRY)。
+  - 把 #a-roll 設回 scale 1 的 tl.set 落在轉場裡不拿掉(拿掉的話轉場結束後畫面會一直停在放大)。
   - 落在 b-roll/字卡停留區間的進場:不動,但列 HIDDEN 警告(被蓋住,自己決定要不要搬)。
   - 解析不了的語句(forEach 之類)裡有數字落在區間 → 列 MANUAL,check 模式會失敗。
 
@@ -480,16 +483,45 @@ def _classify(stmt, var_ids, sub_ids):
         kind = "exit"
     else:
         kind = "entrance"
-    return {"kind": kind, "num_span": tm.span(1), "time": float(tm.group(1)), "dur": float(dur.group(1)) if dur else 0.0,
+    info = {"kind": kind, "num_span": tm.span(1), "time": float(tm.group(1)), "dur": float(dur.group(1)) if dur else 0.0,
             "target": target or helper, "text": s}
+    if kind == "camera-cut":
+        args = _split_args(s[s.index("(") + 1:s.rindex(")")])
+        if len(args) >= 4 and re.fullmatch(NUM, args[-1]) and re.fullmatch(NUM, args[-2]):
+            # zoom(origin, 倍數, 進, 出):進、出是兩個時間,碰撞要分開看
+            info["zoom"] = {"origin": args[0], "scale": args[1], "t0": float(args[-2]), "t1": float(args[-1])}
+    if kind == "camera" and not info["dur"] and re.search(r"scale:\s*1(?:\.0+)?\s*[,}]", last_obj):
+        info["reset"] = True
+    return info
+
+
+def _split_args(inner):
+    """在深度 0 的逗號切參數;跳過字串。"""
+    out, depth, i, st, n = [], 0, 0, 0, len(inner)
+    while i < n:
+        c = inner[i]
+        if c in "\"'`":
+            q = c; i += 1
+            while i < n and inner[i] != q:
+                i += 2 if inner[i] == "\\" else 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            out.append(inner[st:i].strip()); st = i + 1
+        i += 1
+    out.append(inner[st:].strip())
+    return out
 
 
 def _in(t, w):
     return w[0] - 1e-6 <= t < w[1] - 1e-6
 
 
-def resolve_collisions(html, busy, covered, fix=True):
-    """回傳 (html, report_lines, unresolved_count)。busy/covered = [(t0, t1)]。"""
+def resolve_collisions(html, busy, covered, fix=True, entries=None, carry=None):
+    """回傳 (html, report_lines, unresolved_count)。busy/covered = [(t0, t1)]。
+    entries = {轉場開頭 T: 出場畫面那支影片的 id};carry = list,放大要由轉場帶回時,把要加的 JS 放進去(apply_transitions 用)。"""
     report, unresolved = [], 0
     # 從 CREATIVE TIMELINE 那段註解「結束後」開始掃(註解裡的範例 tl.to(..., 65.5) 不算);
     # gen_captions 的 CAPTION FX(兩行字幕/螢光筆)在它前面,屬於字幕,不推不動
@@ -530,6 +562,27 @@ def resolve_collisions(html, busy, covered, fix=True):
             continue
         hit = [w for w in busy if _in(t, w)]
         cov = [w for w in covered if _in(t, w)]
+        if k == "camera-cut" and info.get("zoom"):
+            z = info["zoom"]
+            t0, t1 = z["t0"], z["t1"]
+            if (any(_in(t0, w) for w in busy) or any(_in(t0, w) for w in covered)
+                    or any(abs(t0 - w[0]) < 0.06 for w in busy)):
+                report.append(f"REMOVE  {info['text'][:60]}  (放大的進點在轉場上,轉場取代它)")
+                edits.append((a + st + lead, a + en + 1, f"/* TX removed: {info['text'].strip()} */"))
+                continue
+            nxt = sorted(w[0] for w in busy if t0 < w[0] <= t1 + 0.06)   # 放大期間(或出點那格)開始的轉場
+            if nxt:
+                T0 = nxt[0]
+                if abs(t1 - T0) > 1e-6:
+                    report.append(f"MOVE    放大的出點 {t1} → {_n(T0)}(對齊轉場開頭,由轉場帶回 1.0)")
+                    edits.append((*abs_num, _n(T0)))
+                vid = (entries or {}).get(round(T0, 3))
+                if vid and carry is not None:
+                    carry.append(f'tl.set("#{vid}", {{ transformOrigin: {z["origin"]}, scale: {z["scale"]} }}, {_n(T0)});')
+                    report.append(f"CARRY   放大 {t0}–{_n(T0)} 留著,轉場 {_n(T0)} 的出場畫面帶同樣的放大,轉場帶回 1.0")
+            continue
+        if k == "camera" and info.get("reset"):
+            continue        # 設回 scale 1:留著(轉場蓋住的時候看不到,轉場結束後畫面才會是 1.0)
         if k == "camera-cut":
             if hit or cov or any(abs(t - w[0]) < 0.06 for w in busy):
                 report.append(f"REMOVE  {info['text'][:60]}  (剪接點推鏡,轉場取代它)")
@@ -609,13 +662,16 @@ def apply_transitions(html, specs, src=None, base_dir="."):
     mw, mh = re.search(r'data-width="(\d+)"', html), re.search(r'data-height="(\d+)"', html)
     W, H = (int(mw.group(1)) if mw else 1080), (int(mh.group(1)) if mh else 1920)
     BASE_DIR = base_dir
-    stages, js_all, busy, covered, cues, spans = [], [], [], [], [], []
+    stages, js_all, busy, covered, cues, spans, entries, carry = [], [], [], [], [], [], {}, []
     for i, spec in enumerate(sorted(specs, key=lambda s: s["at"]), 1):
         st, js, legs, cov, cu, end = _build_one(i, spec, src)
         stages.append(st); js_all += js; busy += legs; covered += cov; cues += cu
         spans.append((float(spec["at"]), end))
+        entries[round(float(spec["at"]), 3)] = f'{spec.get("uid") or f"tx{i}"}-va'
 
-    html, report, unresolved = resolve_collisions(html, busy, covered, fix=True)
+    html, report, unresolved = resolve_collisions(html, busy, covered, fix=True, entries=entries, carry=carry)
+    if carry:
+        js_all += ["// 放大由轉場帶回:出場畫面帶同樣的放大"] + carry
     for spec in specs:      # 換段落用 push / iris 會同時看到「兩個她」(實測),提醒換會遮住畫面的配方
         rec = spec.get("recipe", "push-slide")
         if spec.get("into", "video") == "video" and "a" not in RECIPES[rec][3]:
