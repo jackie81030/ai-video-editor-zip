@@ -39,7 +39,7 @@ WORDS = None   # [(source_start, text)]
 
 
 def load_words(path):
-    d = json.load(open(path, encoding="utf-8"))
+    d = json.load(open(path, encoding="utf-8-sig"))
     ws = d.get("words") or [w for seg in d.get("segments", []) for w in seg.get("words", [])]
     out = []
     for w in ws:
@@ -141,7 +141,7 @@ def main():
     else:
         print("// ⚠ 沒給 --words:只靠音量找開口,連著講的句子可能抓到上一句尾巴", file=sys.stderr)
 
-    edl = json.load(open(a.edl, encoding="utf-8"))
+    edl = json.load(open(a.edl, encoding="utf-8-sig"))
     fps = a.fps
     cuts, spans = cut_points(edl, fps)
     import os

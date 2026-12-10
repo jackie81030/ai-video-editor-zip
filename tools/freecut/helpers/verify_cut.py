@@ -30,6 +30,7 @@ import tempfile
 from pathlib import Path
 
 # reuse the shared whisper path + audio extraction
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # Windows 內建 python 不會自動把本資料夾放進 import 路徑
 from transcribe import extract_audio, transcribe_whisper
 
 # keep letters/digits/CJK; drop spaces + punctuation so Whisper's punctuation
@@ -98,8 +99,8 @@ def _fmt(t: float) -> str:
 def verify(preview: Path, transcript_path: Path, edl_path: Path,
            fixes: dict[str, str] | None, language: str | None,
            min_block: int = 4) -> int:
-    transcript = json.loads(transcript_path.read_text(encoding="utf-8"))
-    edl = json.loads(edl_path.read_text(encoding="utf-8"))
+    transcript = json.loads(transcript_path.read_text(encoding="utf-8-sig"))
+    edl = json.loads(edl_path.read_text(encoding="utf-8-sig"))
 
     exp_raw = expected_from_edl(transcript, edl)
     act_raw, act_words = actual_from_preview(preview, language)
@@ -182,13 +183,13 @@ def main() -> None:
     for p in (args.preview, args.transcript, args.edl):
         if not p.exists():
             sys.exit(f"not found: {p}")
-    fixes = json.loads(args.fixes.read_text(encoding="utf-8")) if args.fixes and args.fixes.exists() else None
+    fixes = json.loads(args.fixes.read_text(encoding="utf-8-sig")) if args.fixes and args.fixes.exists() else None
 
     # ★ 以前預設寫死 zh:英文影片重聽出來整段是中文亂碼,對稿結果毫無意義、而且不報錯
     #   (IMG_2135 實測)。改成跟著逐字稿的語言走。
     language = args.language
     if language is None:
-        t = json.loads(args.transcript.read_text(encoding="utf-8"))
+        t = json.loads(args.transcript.read_text(encoding="utf-8-sig"))
         language = t.get("language") if isinstance(t, dict) else None
         if language is None:   # 舊逐字稿沒記語言:中文照舊用 zh,拼音字為主就讓 Whisper 自己判斷
             ws = t["words"] if isinstance(t, dict) else t

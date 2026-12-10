@@ -33,6 +33,14 @@ description: 用對話幫使用者從頭到尾剪一支口播影片 — 本機�
 - 背景音樂、音效、圖片都在 `素材庫\`，跟下面寫的一樣。
 - 特效渲染需要網路（會從網路抓動畫函式庫和字型），沒網路就先跟使用者說。
 
+<!-- win-only -->
+**`run.cmd` 傳參數的四個坑（學員回報 2026-12，每支片都會遇到）：**
+- 逗號：`run.cmd npx hyperframes snapshot --at 1,2,3` 可以直接用（v0.8.10 起）。在 PowerShell 裡，逗號清單要包引號：`--at "1,2,3"`，不然 PowerShell 會把它當成陣列拆開。
+- `|`：`run.cmd` 會把沒包住的 `|` 當成管線。ffmpeg 濾鏡裡不要用 `|`（例如 `adelay=80|80` 改成 `adelay=delays=80:all=1`），濾鏡很長就寫進檔案用 `-filter_complex_script`。
+- 多行 `python -c`：經過 `run.cmd` 會**默默失敗**（沒輸出、沒錯誤、檔案沒改）。多於一行的 Python 一律先寫成 `.py` 檔再跑 `run.cmd python 檔名.py`。
+- 用 PowerShell 寫要給工具讀的 json 時，用 `Set-Content -Encoding utf8` 會在開頭加 BOM。helpers 現在讀得了 BOM（v0.8.10 起），但用 Edit／Write 工具寫檔最穩。
+<!-- /win-only -->
+
 ---
 
 

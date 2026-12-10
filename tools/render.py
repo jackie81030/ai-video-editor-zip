@@ -98,7 +98,7 @@ def check_cuts(video, keep):
     wpath = work_dir(video) / "words.json"
     if not wpath.exists():
         return []
-    words = [w for seg in json.loads(wpath.read_text(encoding="utf-8")) for w in seg["words"]]
+    words = [w for seg in json.loads(wpath.read_text(encoding="utf-8-sig")) for w in seg["words"]]
     warnings = []
     for a, b in keep:
         for t in (a, b):
@@ -110,7 +110,7 @@ def check_cuts(video, keep):
 
 def main():
     video = Path(sys.argv[1]).resolve()
-    edit = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    edit = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8-sig"))
     burn = "--no-subs" not in sys.argv
     font_key = edit.get("font", "宋體")
     if font_key == "宋體" and not FONT_DIR.exists():

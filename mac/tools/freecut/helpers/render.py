@@ -29,6 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # Windows 內建 python 不會自動把本資料夾放進 import 路徑
 try:
     from grade import get_preset, auto_grade_for_clip  # same directory
 except Exception:
@@ -445,7 +446,7 @@ def build_master_srt(edl: dict, edit_dir: Path, out_path: Path) -> None:
             seg_offset += seg_duration
             continue
 
-        transcript = json.loads(tr_path.read_text(encoding="utf-8"))
+        transcript = json.loads(tr_path.read_text(encoding="utf-8-sig"))
         words_in_seg = _words_in_range(transcript, seg_start, seg_end)
 
         # Group into 2-word chunks, break on punctuation
@@ -760,7 +761,7 @@ def main() -> None:
     if not edl_path.exists():
         sys.exit(f"edl not found: {edl_path}")
 
-    edl = json.loads(edl_path.read_text(encoding="utf-8"))
+    edl = json.loads(edl_path.read_text(encoding="utf-8-sig"))
     edit_dir = edl_path.parent
     out_path = args.output.resolve()
 

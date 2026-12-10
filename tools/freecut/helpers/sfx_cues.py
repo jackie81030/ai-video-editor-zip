@@ -64,7 +64,7 @@ def load(path) -> list[dict]:
     p = Path(path)
     if not p.exists():
         return []
-    data = json.loads(p.read_text(encoding="utf-8"))
+    data = json.loads(p.read_text(encoding="utf-8-sig"))
     return data if isinstance(data, list) else []
 
 

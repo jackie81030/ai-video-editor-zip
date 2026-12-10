@@ -484,7 +484,7 @@ def transcribe_whisper_xxl(
                 f"whisper_xxl produced no JSON in {out_dir}. "
                 "Check the exe ran and --output_format json is supported."
             )
-        data = json.loads(jsons[0].read_text(encoding="utf-8"))
+        data = json.loads(jsons[0].read_text(encoding="utf-8-sig"))
 
     word_entries: list[dict] = []
     for seg in data.get("segments", []) or []:

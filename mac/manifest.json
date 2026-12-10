@@ -1,22 +1,22 @@
 {
- "version": "0.8.9",
+ "version": "0.8.10",
  "min_kit_version": 2,
  "files": {
-  "CLAUDE.md": "0976fde60e365ae56fda510a2ad3f9bce58a32c4b9661e620f88be2d95575fda",
-  "AGENTS.md": "0976fde60e365ae56fda510a2ad3f9bce58a32c4b9661e620f88be2d95575fda",
+  "CLAUDE.md": "b524ae5815a1ac70d42a53b74bb96d5e101ede14c82b383c03dd832796e2a3c0",
+  "AGENTS.md": "b524ae5815a1ac70d42a53b74bb96d5e101ede14c82b383c03dd832796e2a3c0",
   "使用說明.md": "2505761e98b96817ebf8dfd09b4f7bef40e89794a416bfafcf1199bd84bb0416",
   "tools/common.py": "ee82aaf2923da84a3b0b26fda969c701463cc9e40f27605cc35742a61dd8458e",
   "tools/finalize.py": "4a36e230df27f53f4ef9a7dab6329eb38b803338b8145721d81e7e31ff8d36b7",
   "tools/pixabay.py": "8ba650047944808306d2cadb4ad63002b82d2a176090c380739a9f36decf8131",
   "tools/print_pdf.py": "528afd6cd1341f6377021991c10d64af2ac4fb5921c48469912ea920ee1b3f02",
-  "tools/render.py": "3f46821fae0aa7d7323e39c061dd30e50e153ac6c8d69e9507876b78c0612fb0",
-  "tools/send_report.py": "db7aac74c9a64368f7a16783e2b5507c9237b1b8634702eb8772c97e4de6ad23",
+  "tools/render.py": "c5de44278d9223e19fb0b9ecdeab835d21979003e177a54eda2759f6fe98a8f9",
+  "tools/send_report.py": "8c484c4715639511883fa15896b21e110e76bf8435e21d7ee8f6af3d5145ec9a",
   "tools/setup_font.py": "c988f4ddec2ed3e12ea07cf7a16d4bde7e47f66012d4b2c2afa57e76e383a406",
   "tools/setup_model.py": "1eae96b1b8ee0cd2f477f20a447ec21d8508269e8efc1340619c4d70be52f77b",
   "tools/silences.py": "fc94bec9043addd4c4793777f38e1008764fe8db732f01a57698599f4abf7085",
-  "tools/startup.py": "1fa1629f194aa9d14ee68d8e27bacb1ebebcb13484c224304ab2b841d945cfb7",
+  "tools/startup.py": "067e771699010125cfb238ecdb7d438226dcbde88a9dbb6eb3cce2b6378bf7af",
   "tools/transcribe.py": "1cec0906365bb48153451ea66b20cf519c5923f2c1a88194bbdde604e7f606c4",
-  "tools/update.py": "a8c79425efd90d32d594eec3c40abaf7e02e05efbbfe5d93264e47fce328c44b",
+  "tools/update.py": "9d23a989ede98bed343cd377d16494295a884cf67f792e37c694e25ad95c3392",
   "tools/run.sh": "41733cff99734ead21ab565094e0c31583655f2df5567eb26d942029a1bce84f",
   "tools/fonts.conf": "29225494a4eb87a85e88b3351debf9ec1fd91cd26c06fdeacc9108266f6219fb",
   "tools/bin/npx": "7dae24168f9c6b903dad597099ed9f0a41296bf654003d09519d2003fd5a2419",
@@ -29,27 +29,27 @@
   "tools/freecut/helpers/check_broll_gaps.py": "48e5673505f52e78fdbaaff825f479ba415a77ee74e2756858a4e218037f9411",
   "tools/freecut/helpers/creative_inject.py": "816d1bb1ef6b39dedde9b2da4f90f80272441389ca50da7aeee8c5ec861a92dd",
   "tools/freecut/helpers/cutlist_to_edl.py": "dc28ad7fd3d6f8f7270a1d95835adf68efe31a49df0eb195ec0b561fa4018f64",
-  "tools/freecut/helpers/edl_to_captions.py": "c8f2cf5cb37f3aa42b4cdedb67716d1777247e9763d650ef0b51fdf1db73692e",
+  "tools/freecut/helpers/edl_to_captions.py": "7c918b52dd4f5f9a2602b62bc8f933afbe657e353117c5dc8a07aef34f2102f8",
   "tools/freecut/helpers/eyes_mask.py": "1e9d888821ba0b283992689ceb4524ce82b7a20aa74361b43b3106126bbcfde8",
-  "tools/freecut/helpers/gen_captions.py": "335166d3e20ffc556cec01d2957fdc0bc2df10ef97054b9bdd2b1e2bafa243a6",
+  "tools/freecut/helpers/gen_captions.py": "49d33fbbd5f8ec1eb2dc19190d57d18ee635b62bfc4d845d93f173986f1ad6d4",
   "tools/freecut/helpers/grade.py": "4010b4ebc9b87996a19c2a973ee803b83d18c5f3162e146252f8c6ce05f200bf",
   "tools/freecut/helpers/landscape_to_vertical.py": "1719cb7b459f1814d9846a258c7fcb0816562e6fe5061c98f388c670368a5430",
   "tools/freecut/helpers/make_cover.py": "ce321e8bffd9efea0bdf7474b8729af866b50ebf760309dce13cc0d16d4ce650",
-  "tools/freecut/helpers/make_review_page.py": "8d4767d1f603369c58d05701b3aa12f28a8c72bc45f73c4a98f9e1085ca5567b",
+  "tools/freecut/helpers/make_review_page.py": "9cc93614e037667011ed9cc83677ec8327157d59f7b35b2d60294065b8b7829c",
   "tools/freecut/helpers/open_file.py": "db4c57cc6b33a78c6eaea4229e5b702c53447526e52030597393a2027e0d19bc",
   "tools/freecut/helpers/overlays.py": "436fef9dad0a8170451d6e97808158da2b7c5cd95245cb9e7f9e5dbb4affe59f",
-  "tools/freecut/helpers/pack_transcripts.py": "f40051b975839d597e4518538068b2e955b25e2b8b2d4c3994cd3d531239da10",
-  "tools/freecut/helpers/render.py": "4b020fb4bea98051b86ecb22cacfd506b9eabcd167ee07d7fe6d33dfdbaa2a4e",
-  "tools/freecut/helpers/sfx_cues.py": "b3ae78b824a77fb5e48c32c494445a6b26054f7fa78ca62acf3f388e9fd883dd",
+  "tools/freecut/helpers/pack_transcripts.py": "f6f8f9b011c7de44b92c9bb2c92871209f156db2781c95683de1cd45fe95c59e",
+  "tools/freecut/helpers/render.py": "8b1f3f208328c47726452dc506d22431c889058739533b1a5f3f37c322e8d3a7",
+  "tools/freecut/helpers/sfx_cues.py": "bc312f96df830288cdba71c85af64976a6fbbea0e601ac2d2b155441f139d5f7",
   "tools/freecut/helpers/sound_map.py": "bac85bf4f52e65ef844669d222cda6b84b5c4775bb65390996eeb5099cafc328",
   "tools/freecut/helpers/split_blobs.py": "149ac12e7e7a0bd9d090dcfa2e0840c630c3c5495ace729d53d840816183cb09",
-  "tools/freecut/helpers/timeline_view.py": "4c4c9f8a7bf8b9cdb17c6dc2cf7fef75208e7897b2714e3fbd07d7a8a2fbb174",
-  "tools/freecut/helpers/transcribe.py": "6f440eac7b3554c91e912a959bf8b93cabc93b79afc9352a94526a7c01f621f3",
-  "tools/freecut/helpers/transcribe_batch.py": "0c17be36a6cac3486e5d9e29d67fe042090419e47fe63c79f9f66df1c1c2ab0d",
+  "tools/freecut/helpers/timeline_view.py": "1675b4755942b336eb71ce96d8e7b8351057076e5a725e597e5d751a151a070d",
+  "tools/freecut/helpers/transcribe.py": "e54402a239eb88a0feb46933345ef10114eba96fa96bb6cf809fe8fb8cbe79a2",
+  "tools/freecut/helpers/transcribe_batch.py": "c9a86d8c1e6b28991ef7406f72efdb789c313999d062e0d83929319a390c5d91",
   "tools/freecut/helpers/transitions.py": "c429c13d8c8a314584ff65a97ff5e72fc2ac2a4b335d2767f4e78e1aa3e74054",
-  "tools/freecut/helpers/verify_cut.py": "815afd9ccabf8cd2e8a320cebd46ffbe0c617a0e1bbd02d79ed69e25161d1399",
-  "tools/freecut/helpers/xref_silence.py": "877e7dffaa92c5a3e38294989ccd378f5aaaa63091923d196535f99c379d7c1e",
-  "tools/freecut/helpers/zoom_snap.py": "14b3bc16b72dab25a636f99254787bdf060c43462c953bdeb340dd33857e5116",
+  "tools/freecut/helpers/verify_cut.py": "bad508f99c45223e30a1852e183bb2e7d0cb897ecbd1a263823c8f578210af50",
+  "tools/freecut/helpers/xref_silence.py": "167b837fbc8fcc41a88820fbff5ff165c15acec3ba9c51107e987aebbabc148b",
+  "tools/freecut/helpers/zoom_snap.py": "fce5d670370b1f7db8a1fa888e03cb9a32d73728987d605355adbe38162eff38",
   "tools/freecut/templates/專案筆記.範本.md": "be08aeec6d50d273ac290a1526bb0ca3fb7b485c4a90e4e16cd18a8041a2614c",
   "tools/overlays/camcorder.html": "f4cdc854e23773c858ae535df48a340ad73496bfbd8a6473e893b31d3d3d4f4c",
   "tools/overlays/flash.html": "3dbe5cbfa02a01cbdb105dc6c76e249cd6c6f1665548ad3654a808d92548db8a",
@@ -57,11 +57,11 @@
   "tools/overlays/ig-follow.html": "7448a1048ac2fc55d4fabe3807e1dd6078a9aec23d596ffc3d1a22fb505979be",
   "tools/overlays/light-leak.html": "ff7a2d8bc35a06c1ad6b8bcf1ecdd124f80172b7d1bda21867835551e8c500e1",
   "tools/overlays/notification.html": "372951765983ec25e08ec64fb6b38b185f471debb1d27bc7816d08167530ea45",
-  ".claude/skills/ai-edit/SKILL.md": "8669de04728e6d247e1efb6b5dd6953789fee4451a5d132ced395eb3cb8f4b0a",
+  ".claude/skills/ai-edit/SKILL.md": "3c6a7c950d23e0570b454653cdc09791a92cfe007ba81f482734e1a015f805b4",
   ".claude/skills/long-video-cutlist/SKILL.md": "15db278db90b23f04a6c2695153d504b1c2fef26f94ff1b1927b9053f8b237d8",
   ".claude/skills/long-video-cutlist/reference/core-method.md": "eae0d0051f8870356b2ebb0d06d8a9475728d1c4bac388f1e850fd8452a3b9d9",
   ".claude/skills/long-video-cutlist/reference/cutlist-template.html": "bc5d31bbdf436e6721c4905851cf53a0575c7002701fbb1e9a8196ce123dda6a",
-  ".agents/skills/ai-edit/SKILL.md": "8669de04728e6d247e1efb6b5dd6953789fee4451a5d132ced395eb3cb8f4b0a",
+  ".agents/skills/ai-edit/SKILL.md": "3c6a7c950d23e0570b454653cdc09791a92cfe007ba81f482734e1a015f805b4",
   ".agents/skills/long-video-cutlist/SKILL.md": "15db278db90b23f04a6c2695153d504b1c2fef26f94ff1b1927b9053f8b237d8",
   ".agents/skills/long-video-cutlist/reference/core-method.md": "eae0d0051f8870356b2ebb0d06d8a9475728d1c4bac388f1e850fd8452a3b9d9",
   ".agents/skills/long-video-cutlist/reference/cutlist-template.html": "bc5d31bbdf436e6721c4905851cf53a0575c7002701fbb1e9a8196ce123dda6a",
@@ -151,5 +151,560 @@
   "素材庫/預設包/音效/7-遊戲/power-up.mp3": "e39fa78465db6009fefb8ac05f6c73c912d8869eb3918e75fa9ff77242803dd5",
   "素材庫/預設包/音效/來源與授權.md": "a5a4057b1771a7536922fe069929a800eb28c9233db9836b57021744307e971f",
   "審片.html": "d0bf7edca52a06de4bb070c5fa11b1048166f88cc92ad4a6f66b7adc85007331"
+ },
+ "known": {
+  "CLAUDE.md": [
+   "015751d6b0903152",
+   "0976fde60e365ae5",
+   "2a791777650dd4df",
+   "382b722c1e313e4c",
+   "56d7ba59a2674360",
+   "5973713494894b30",
+   "6444d29e371bdf6b",
+   "b524ae5815a1ac70"
+  ],
+  "AGENTS.md": [
+   "015751d6b0903152",
+   "0976fde60e365ae5",
+   "2a791777650dd4df",
+   "382b722c1e313e4c",
+   "56d7ba59a2674360",
+   "5973713494894b30",
+   "6444d29e371bdf6b",
+   "b524ae5815a1ac70"
+  ],
+  "使用說明.md": [
+   "2505761e98b96817",
+   "29d3bf54ef401c10",
+   "f0338cfff1b8bf17",
+   "f3685d012aab4de1"
+  ],
+  "tools/common.py": [
+   "ee82aaf2923da84a"
+  ],
+  "tools/finalize.py": [
+   "4a36e230df27f53f"
+  ],
+  "tools/pixabay.py": [
+   "8ba6500479448083",
+   "909f9140590e2025"
+  ],
+  "tools/print_pdf.py": [
+   "528afd6cd1341f63"
+  ],
+  "tools/render.py": [
+   "3f46821fae0aa7d7",
+   "c5de44278d9223e1"
+  ],
+  "tools/send_report.py": [
+   "db7aac74c9a64368",
+   "8c484c4715639511"
+  ],
+  "tools/setup_font.py": [
+   "c988f4ddec2ed3e1"
+  ],
+  "tools/setup_model.py": [
+   "0747a46172850903",
+   "1eae96b1b8ee0cd2"
+  ],
+  "tools/silences.py": [
+   "fc94bec9043addd4"
+  ],
+  "tools/startup.py": [
+   "1fa1629f194aa9d1",
+   "ebf2fe67e0b4cf78",
+   "067e771699010125"
+  ],
+  "tools/transcribe.py": [
+   "1cec0906365bb481",
+   "6fd4dad4a509f6ed"
+  ],
+  "tools/update.py": [
+   "562f9de5a5c2032c",
+   "58e746419cb7f82d",
+   "654e34b6122c2539",
+   "9004cebba242a174",
+   "a8c79425efd90d32",
+   "b4d27835446ea2dc",
+   "b77ad31286911458",
+   "9d23a989ede98bed"
+  ],
+  "tools/run.sh": [
+   "3770d6caa64a820a",
+   "41733cff99734ead",
+   "8e5ead3665fdaac7"
+  ],
+  "tools/fonts.conf": [
+   "29225494a4eb87a8"
+  ],
+  "tools/bin/npx": [
+   "7dae24168f9c6b90"
+  ],
+  "tools/bin/hyperframes": [
+   "203578e240977312"
+  ],
+  "tools/config.json": [
+   "03ce53985e3ec050"
+  ],
+  "tools/PIPELINE-NOTES.md": [
+   "4b83cac4cbd90a7a"
+  ],
+  "tools/overlay-cards.md": [
+   "041a25baed037f46",
+   "f67ade7a321f46e4"
+  ],
+  "tools/剪輯原則.md": [
+   "0f51110e1ee6033b"
+  ],
+  "tools/特效工具箱.md": [
+   "1ec0a0e4264c2132",
+   "1f9e28b934b59c17",
+   "25526cf07edc61f3",
+   "2c758a33c0f4c74b",
+   "43126a7e425a468d",
+   "6dd26942c3654a50",
+   "704eb7d0f9f68412",
+   "78aefb7f94bc6a55",
+   "83547b1b368b6381",
+   "ffeb096768025ad3"
+  ],
+  "tools/freecut/helpers/check_broll_gaps.py": [
+   "48e5673505f52e78"
+  ],
+  "tools/freecut/helpers/creative_inject.py": [
+   "816d1bb1ef6b39de"
+  ],
+  "tools/freecut/helpers/cutlist_to_edl.py": [
+   "701e8677b945eebf",
+   "dc28ad7fd3d6f8f7"
+  ],
+  "tools/freecut/helpers/edl_to_captions.py": [
+   "c8f2cf5cb37f3aa4",
+   "dc73e93120a0a743",
+   "e5989a5715c6c55c",
+   "7c918b52dd4f5f9a"
+  ],
+  "tools/freecut/helpers/eyes_mask.py": [
+   "1e9d888821ba0b28"
+  ],
+  "tools/freecut/helpers/gen_captions.py": [
+   "08ff4c0fb97bec79",
+   "335166d3e20ffc55",
+   "86265fd99e278c6f",
+   "ec57c10a4024d7f5",
+   "49d33fbbd5f8ec1e"
+  ],
+  "tools/freecut/helpers/grade.py": [
+   "4010b4ebc9b87996"
+  ],
+  "tools/freecut/helpers/landscape_to_vertical.py": [
+   "1719cb7b459f1814"
+  ],
+  "tools/freecut/helpers/make_cover.py": [
+   "cdb6b100e0f76fa3",
+   "ce321e8bffd9efea"
+  ],
+  "tools/freecut/helpers/make_review_page.py": [
+   "8d4767d1f603369c",
+   "9cc93614e0376670"
+  ],
+  "tools/freecut/helpers/open_file.py": [
+   "db4c57cc6b33a78c"
+  ],
+  "tools/freecut/helpers/overlays.py": [
+   "436fef9dad0a8170",
+   "c39e0296cb307ea3"
+  ],
+  "tools/freecut/helpers/pack_transcripts.py": [
+   "f40051b975839d59",
+   "f6f8f9b011c7de44"
+  ],
+  "tools/freecut/helpers/render.py": [
+   "4b020fb4bea98051",
+   "8b1f3f208328c477"
+  ],
+  "tools/freecut/helpers/sfx_cues.py": [
+   "0e871ad0c09d4f19",
+   "5645ac6b87e5ff98",
+   "ae4ea851e5275f66",
+   "b3ae78b824a77fb5",
+   "ea084478e527a397",
+   "bc312f96df830288"
+  ],
+  "tools/freecut/helpers/sound_map.py": [
+   "bac85bf4f52e65ef"
+  ],
+  "tools/freecut/helpers/split_blobs.py": [
+   "149ac12e7e7a0bd9"
+  ],
+  "tools/freecut/helpers/timeline_view.py": [
+   "4c4c9f8a7bf8b9cd",
+   "1675b4755942b336"
+  ],
+  "tools/freecut/helpers/transcribe.py": [
+   "6f440eac7b3554c9",
+   "e54402a239eb88a0"
+  ],
+  "tools/freecut/helpers/transcribe_batch.py": [
+   "0c17be36a6cac348",
+   "c9a86d8c1e6b2899"
+  ],
+  "tools/freecut/helpers/transitions.py": [
+   "ae5cc6373bd4dd5d",
+   "b49dbce80c1cb42d",
+   "c429c13d8c8a3145",
+   "c7d5f421bac50dc5",
+   "dd1f3f2227393353",
+   "f3ed96ec5b20513f"
+  ],
+  "tools/freecut/helpers/verify_cut.py": [
+   "815afd9ccabf8cd2",
+   "bad508f99c45223e"
+  ],
+  "tools/freecut/helpers/xref_silence.py": [
+   "877e7dffaa92c5a3",
+   "167b837fbc8fcc41"
+  ],
+  "tools/freecut/helpers/zoom_snap.py": [
+   "14b3bc16b72dab25",
+   "fce5d670370b1f7d"
+  ],
+  "tools/freecut/templates/專案筆記.範本.md": [
+   "be08aeec6d50d273"
+  ],
+  "tools/overlays/camcorder.html": [
+   "f4cdc854e23773c8"
+  ],
+  "tools/overlays/flash.html": [
+   "3dbe5cbfa02a01cb"
+  ],
+  "tools/overlays/freeze.html": [
+   "46150f7362124aa2"
+  ],
+  "tools/overlays/ig-follow.html": [
+   "7448a1048ac2fc55"
+  ],
+  "tools/overlays/light-leak.html": [
+   "ff7a2d8bc35a06c1"
+  ],
+  "tools/overlays/notification.html": [
+   "372951765983ec25"
+  ],
+  ".claude/skills/ai-edit/SKILL.md": [
+   "04136a7405c5c544",
+   "059512175fab3281",
+   "0e19492a98654b3d",
+   "163362ac39adc1ca",
+   "35424b3ce2447094",
+   "3b38aa943ccc5b07",
+   "45a13c43d052c18d",
+   "46567e6635b87cb6",
+   "4d5e1d2c7fbfa31f",
+   "6141b98dc5c39bfb",
+   "73b8830a04ebdbb1",
+   "82f4001f10b51b59",
+   "8669de04728e6d24",
+   "3c6a7c950d23e057"
+  ],
+  ".claude/skills/long-video-cutlist/SKILL.md": [
+   "15db278db90b23f0",
+   "afe015cc6aecc5ab"
+  ],
+  ".claude/skills/long-video-cutlist/reference/core-method.md": [
+   "bbd64685b83317b4",
+   "eae0d0051f887035"
+  ],
+  ".claude/skills/long-video-cutlist/reference/cutlist-template.html": [
+   "43e78f3279c7a37f",
+   "bc5d31bbdf436e67"
+  ],
+  ".agents/skills/ai-edit/SKILL.md": [
+   "059512175fab3281",
+   "0e19492a98654b3d",
+   "163362ac39adc1ca",
+   "3b38aa943ccc5b07",
+   "45a13c43d052c18d",
+   "46567e6635b87cb6",
+   "4d5e1d2c7fbfa31f",
+   "6141b98dc5c39bfb",
+   "8669de04728e6d24",
+   "3c6a7c950d23e057"
+  ],
+  ".agents/skills/long-video-cutlist/SKILL.md": [
+   "15db278db90b23f0",
+   "afe015cc6aecc5ab"
+  ],
+  ".agents/skills/long-video-cutlist/reference/core-method.md": [
+   "bbd64685b83317b4",
+   "eae0d0051f887035"
+  ],
+  ".agents/skills/long-video-cutlist/reference/cutlist-template.html": [
+   "bc5d31bbdf436e67"
+  ],
+  "素材庫/預設包/對照表.md": [
+   "7ffefa4aecb20da6",
+   "a5bc20a2618730db",
+   "cb8b3b38147d7a5e",
+   "d9b4d80845c35082"
+  ],
+  "素材庫/預設包/畫面動作×音效.md": [
+   "2ea38e1c892eab6e",
+   "6bee2c259dfa540f",
+   "a3f809c211a35312",
+   "da42cc6414d2c529"
+  ],
+  "素材庫/預設包/背景音樂/comedy-搞笑.mp3": [
+   "e31680a9ed6af438"
+  ],
+  "素材庫/預設包/背景音樂/comedy-賤賤的.mp3": [
+   "d08787e4b3c07bc6"
+  ],
+  "素材庫/預設包/背景音樂/educational-教學.mp3": [
+   "b3fd95c8ccfbcd8c"
+  ],
+  "素材庫/預設包/背景音樂/emotional-情感.mp3": [
+   "572723abacbf0cb4"
+  ],
+  "素材庫/預設包/背景音樂/positive-歡快.mp3": [
+   "304ca8ef599ccfec"
+  ],
+  "素材庫/預設包/背景音樂/sad-悲傷.mp3": [
+   "046945264395c675"
+  ],
+  "素材庫/預設包/背景音樂/vlog-日常.mp3": [
+   "6a9989622f0c4306"
+  ],
+  "素材庫/預設包/轉場素材/漏光-1.mp4": [
+   "8982a6d887f03ec5"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/ahhh.mp3": [
+   "62bd0a0becf26cb0"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/bonk.mp3": [
+   "90f8eb934fdbd129"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/bruh.mp3": [
+   "dbad877988bfb49b"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/core.mp3": [
+   "a1f0eb270f6c7511"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/huh.mp3": [
+   "09b7ad236ccdb178"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/record-scratch.mp3": [
+   "8d75944efa910616"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/roblox-oof.mp3": [
+   "6b3a8bb8f68a2b67"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/taco-bell-bell.mp3": [
+   "687f4d12fa6a2d0d"
+  ],
+  "素材庫/預設包/音效/1-迷因梗/vine-boom.mp3": [
+   "8d7e48e397dbf73f"
+  ],
+  "素材庫/預設包/音效/2-介面科技/chime.mp3": [
+   "74823b1b27703c56"
+  ],
+  "素材庫/預設包/音效/2-介面科技/digital-beep.mp3": [
+   "e202bf2747605a7f"
+  ],
+  "素材庫/預設包/音效/2-介面科技/digital-loading.mp3": [
+   "825f8b14bc28d31e"
+  ],
+  "素材庫/預設包/音效/2-介面科技/error.mp3": [
+   "b4882e3941ca496b"
+  ],
+  "素材庫/預設包/音效/2-介面科技/glitch.mp3": [
+   "eb67e8737ef26409"
+  ],
+  "素材庫/預設包/音效/2-介面科技/glitchy-counter.mp3": [
+   "58e2212e06821f1c"
+  ],
+  "素材庫/預設包/音效/2-介面科技/keyboard-typing.mp3": [
+   "1363001bf4c3aeef"
+  ],
+  "素材庫/預設包/音效/2-介面科技/mouse-click.mp3": [
+   "aaa74e8bdb62f34c"
+  ],
+  "素材庫/預設包/音效/2-介面科技/notification-sound.mp3": [
+   "1574c1bec4028762"
+  ],
+  "素材庫/預設包/音效/2-介面科技/ping.mp3": [
+   "c54d088fa2709e6b"
+  ],
+  "素材庫/預設包/音效/2-介面科技/toggle.mp3": [
+   "aa99b31ec4237bdf"
+  ],
+  "素材庫/預設包/音效/3-轉場/camera-focus.mp3": [
+   "488400047039fb8e"
+  ],
+  "素材庫/預設包/音效/3-轉場/camera-shutter.mp3": [
+   "8eb430bb6c2e1745"
+  ],
+  "素材庫/預設包/音效/3-轉場/deep-woosh.mp3": [
+   "347d79b791391bf8"
+  ],
+  "素材庫/預設包/音效/3-轉場/film-burn-短.mp3": [
+   "c1ec6dbb1ae5078c"
+  ],
+  "素材庫/預設包/音效/3-轉場/film-burn.mp3": [
+   "d172ef5e8598bf58"
+  ],
+  "素材庫/預設包/音效/3-轉場/page-turn.mp3": [
+   "898a97c3acbb991b"
+  ],
+  "素材庫/預設包/音效/3-轉場/paper-slide.mp3": [
+   "916b9cb88c9ce7b7"
+  ],
+  "素材庫/預設包/音效/3-轉場/reverse-playback.mp3": [
+   "3f591c1f3f310938"
+  ],
+  "素材庫/預設包/音效/3-轉場/shutter-real.mp3": [
+   "e07bdeeb9bb970ca"
+  ],
+  "素材庫/預設包/音效/3-轉場/swipe.mp3": [
+   "5e153ed9a5d29129"
+  ],
+  "素材庫/預設包/音效/3-轉場/whoosh-simple.mp3": [
+   "024c1aeb65804785"
+  ],
+  "素材庫/預設包/音效/3-轉場/whoosh-soft.mp3": [
+   "393ce423ae6b67aa"
+  ],
+  "素材庫/預設包/音效/3-轉場/woop.mp3": [
+   "54001e73c17633f6"
+  ],
+  "素材庫/預設包/音效/3-轉場/woosh-1.mp3": [
+   "198a039d88768141"
+  ],
+  "素材庫/預設包/音效/3-轉場/woosh-2.mp3": [
+   "5adddf00b4209892"
+  ],
+  "素材庫/預設包/音效/3-轉場/zoom-whoosh.mp3": [
+   "82dd5db9b6977979"
+  ],
+  "素材庫/預設包/音效/4-電影感/boom.mp3": [
+   "4f4032e9a42e483d"
+  ],
+  "素材庫/預設包/音效/4-電影感/downer.mp3": [
+   "b8ce72f8ee01f706"
+  ],
+  "素材庫/預設包/音效/4-電影感/energyfields.mp3": [
+   "46cfecafbd5f1356"
+  ],
+  "素材庫/預設包/音效/4-電影感/heartbeat.mp3": [
+   "c0b379debc029155"
+  ],
+  "素材庫/預設包/音效/4-電影感/hit.mp3": [
+   "5f1eb683c31a5a0f"
+  ],
+  "素材庫/預設包/音效/4-電影感/metallic-rise.mp3": [
+   "5abc05193a46335a"
+  ],
+  "素材庫/預設包/音效/4-電影感/remembering-woosh.mp3": [
+   "65df3c7b5303932b"
+  ],
+  "素材庫/預設包/音效/4-電影感/reverse-whoosh.mp3": [
+   "a82a81f551606ede"
+  ],
+  "素材庫/預設包/音效/4-電影感/riser.mp3": [
+   "d2f29d49f27dee7d"
+  ],
+  "素材庫/預設包/音效/4-電影感/sparkle.mp3": [
+   "a66b2829a307bcb5"
+  ],
+  "素材庫/預設包/音效/4-電影感/sub-drop.mp3": [
+   "5df25118b501d7c0"
+  ],
+  "素材庫/預設包/音效/4-電影感/vortex.mp3": [
+   "120d453baa318677"
+  ],
+  "素材庫/預設包/音效/5-真實動作/boiling-juicy-dishes.mp3": [
+   "4d21f93832a65ef3"
+  ],
+  "素材庫/預設包/音效/5-真實動作/brushing.mp3": [
+   "de4d7bcf7ef9a969"
+  ],
+  "素材庫/預設包/音效/5-真實動作/deck-brushing.mp3": [
+   "7563ce1ab6d662cd"
+  ],
+  "素材庫/預設包/音效/5-真實動作/marker-circle.mp3": [
+   "3606b69cb3514ae1"
+  ],
+  "素材庫/預設包/音效/5-真實動作/paper-swipe.mp3": [
+   "958d9920888a3210"
+  ],
+  "素材庫/預設包/音效/5-真實動作/pen-writing.mp3": [
+   "c0939bb73aebbf16"
+  ],
+  "素材庫/預設包/音效/5-真實動作/pouring-water.mp3": [
+   "d790605aa52e9ba2"
+  ],
+  "素材庫/預設包/音效/5-真實動作/sponge.mp3": [
+   "3e3a0d94befd3853"
+  ],
+  "素材庫/預設包/音效/5-真實動作/stir-coffee-and-tea.mp3": [
+   "84b7555af9bcd97d"
+  ],
+  "素材庫/預設包/音效/5-真實動作/stir-ice-in-the-glass.mp3": [
+   "4b511e956db350d9"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/blinking.mp3": [
+   "07febca7bcd61b47"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/boing.mp3": [
+   "78a26efb847d36dc"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/pop.mp3": [
+   "db04e231acf31e7d"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/punch.mp3": [
+   "72df7ae85bf5a0ad"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/ricochet.mp3": [
+   "621baf5100316053"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/running.mp3": [
+   "97fe94c58bc86528"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/slide-whistle.mp3": [
+   "1d8626a779594669"
+  ],
+  "素材庫/預設包/音效/6-卡通復古/womp-womp.mp3": [
+   "9e03c8b83def2aca"
+  ],
+  "素材庫/預設包/音效/7-遊戲/coin-collect.mp3": [
+   "147cef9971c8d606"
+  ],
+  "素材庫/預設包/音效/7-遊戲/health-low-beeps.mp3": [
+   "882863f8ec78b2be"
+  ],
+  "素材庫/預設包/音效/7-遊戲/jump.mp3": [
+   "164967702caf8e6d"
+  ],
+  "素材庫/預設包/音效/7-遊戲/laser.mp3": [
+   "4942122e8cac2a0c"
+  ],
+  "素材庫/預設包/音效/7-遊戲/level-complete.mp3": [
+   "3db8bdf66a7668dd"
+  ],
+  "素材庫/預設包/音效/7-遊戲/level-up.mp3": [
+   "63feed20debcb912"
+  ],
+  "素材庫/預設包/音效/7-遊戲/pixelated-explosions.mp3": [
+   "fd98d96cd4f9e9b6"
+  ],
+  "素材庫/預設包/音效/7-遊戲/power-up.mp3": [
+   "e39fa78465db6009"
+  ],
+  "素材庫/預設包/音效/來源與授權.md": [
+   "a5a4057b1771a753",
+   "b8cdf20110a8b1a6"
+  ],
+  "審片.html": [
+   "d0bf7edca52a06de"
+  ]
  }
 }

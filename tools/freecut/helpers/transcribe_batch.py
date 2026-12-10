@@ -22,6 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # Windows 內建 python 不會自動把本資料夾放進 import 路徑
 from transcribe import DEFAULT_BACKEND, DEFAULT_WHISPER_MODEL, load_api_key, transcribe_one
 
 

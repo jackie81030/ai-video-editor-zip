@@ -101,7 +101,7 @@ def main() -> int:
     subs_txt = "null"
     if subs_path.exists():
         # 先 parse 再 dump:確認是合法 JSON,也把內容壓成一行安全內嵌
-        subs_txt = json.dumps(json.loads(subs_path.read_text(encoding="utf-8")),
+        subs_txt = json.dumps(json.loads(subs_path.read_text(encoding="utf-8-sig")),
                               ensure_ascii=False)
     # 樣式側檔(gen_captions 產的):有它,審片頁的預覽字幕就跟成品同字型/字級/位置。
     # 沒有就維持通用樣式,審片頁會提示「預覽樣式非成品」。
@@ -109,7 +109,7 @@ def main() -> int:
     for cand in (review_dir / "樣式.json", subs_path.with_name("樣式.json")):
         if cand.exists():
             try:
-                cap_style = json.loads(cand.read_text(encoding="utf-8"))
+                cap_style = json.loads(cand.read_text(encoding="utf-8-sig"))
                 break
             except (json.JSONDecodeError, OSError):
                 pass
@@ -128,8 +128,13 @@ def main() -> int:
     burned_note = ",字幕已燒進畫面(不疊預覽字幕)" if burned_in else ""
     print(f"[OK] 產生 {out}(影片 {video_name},字幕 {n} 句{burned_note})— 雙擊即審,免拖檔")
     if "--no-open" not in flags:
-        from open_file import open_for_user   # 同資料夾的 helper
-        open_for_user(out)
+        # Windows 內建 python 不會自動把本資料夾放進 import 路徑(學員回報 2026-12)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            from open_file import open_for_user   # 同資料夾的 helper
+            open_for_user(out)
+        except Exception as e:   # 審片頁已經做好了,只是沒自動打開:別讓它看起來像整支失敗
+            print(f"[提醒] 審片頁已產生,但沒自動打開({e})。請打開:{out}")
     return 0
 
 

@@ -282,7 +282,7 @@ BAD_START = set("的了嗎呢吧")
 
 
 def load_words(transcript_path):
-    data = json.loads(Path(transcript_path).read_text(encoding="utf-8"))
+    data = json.loads(Path(transcript_path).read_text(encoding="utf-8-sig"))
     words = data["words"] if isinstance(data, dict) else data
     out = []
     for w in words:
@@ -677,7 +677,7 @@ def main():
                     help="不重新斷句:只幫這份(斷過句/改過字的)captions.json 補回每句的 char_times,其他欄位不動")
     args = ap.parse_args()
 
-    edl_ranges = json.loads(Path(args.edl).read_text(encoding="utf-8"))["ranges"] if args.edl else None
+    edl_ranges = json.loads(Path(args.edl).read_text(encoding="utf-8-sig"))["ranges"] if args.edl else None
     if args.no_edl:
         ranges = [{"start": 0.0, "end": 1e9}]
     elif edl_ranges:
@@ -693,12 +693,12 @@ def main():
     elif args.no_edl:
         print("  ⚠ --no-edl 沒給 edl.json:不知道剪接點在哪,有背景音樂的素材斷行會跨句。"
               "建議:edl_to_captions.py <preview逐字稿> 工作檔/edl.json --no-edl --audio …", file=sys.stderr)
-    fixes = json.loads(Path(args.fixes).read_text(encoding="utf-8")) if args.fixes else {}
+    fixes = json.loads(Path(args.fixes).read_text(encoding="utf-8-sig")) if args.fixes else {}
 
     global PAUSES
     audio = args.audio
     if not audio and not args.no_edl:
-        srcs = json.loads(Path(args.edl).read_text(encoding="utf-8")).get("sources", {})
+        srcs = json.loads(Path(args.edl).read_text(encoding="utf-8-sig")).get("sources", {})
         if len(srcs) == 1:
             audio = next(iter(srcs.values()))
     if audio:
@@ -709,7 +709,7 @@ def main():
 
     global LATIN
     raw = load_words(args.transcript)
-    tdata = json.loads(Path(args.transcript).read_text(encoding="utf-8"))
+    tdata = json.loads(Path(args.transcript).read_text(encoding="utf-8-sig"))
     LATIN = is_latin_transcript(raw, tdata.get("language") if isinstance(tdata, dict) else None)
     if LATIN:
         print("  英文模式:字間加空格、不合併英文碎片、句號問號優先斷行", file=sys.stderr)
@@ -754,7 +754,7 @@ def main():
         for wrong, right in fixes.items():
             stream, stream_t = replace_timed(stream, stream_t, fix_pattern(wrong), right)
         path = Path(args.attach)
-        caps = json.loads(path.read_text(encoding="utf-8"))
+        caps = json.loads(path.read_text(encoding="utf-8-sig"))
         ok, bad = attach_char_times(caps, stream, stream_t)
         path.write_text(dump_captions(caps), encoding="utf-8")
         print(f"補回字級時間:{len(caps)} 句裡 {ok} 句對得上 → {path}")

@@ -62,6 +62,9 @@ def main():
         body = f"【原始類型：{rtype}（表單無此選項，已降級為 其他）】\n\n" + body
         rtype = "其他"
     env = f"{platform.system()} {platform.release()} {platform.machine()} · zip版 {(KIT / 'VERSION').read_text().strip() if (KIT / 'VERSION').exists() else '?'}"
+    lu = KIT / "tools" / ".last_update"   # update.py 記的上次更新結果（2026-12-11：學員停在舊版，回報看不出為什麼）
+    if lu.exists():
+        env += f" · 更新 {lu.read_text(encoding='utf-8', errors='replace').strip()[:200]}"
 
     data = urllib.parse.urlencode({
         FIELDS["name"]: a.name, FIELDS["project"]: a.project, FIELDS["type"]: rtype,

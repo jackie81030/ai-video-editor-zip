@@ -97,7 +97,7 @@ def main():
                          "-35.9→-29.9); widen if GAP over-flags, tighten if it misses.")
     a = ap.parse_args()
 
-    words = [w for w in json.load(open(a.transcript, encoding="utf-8"))["words"] if w.get("type") == "word"]
+    words = [w for w in json.load(open(a.transcript, encoding="utf-8-sig"))["words"] if w.get("type") == "word"]
     sils = silence_windows(a.video, a.noise, 0.10)  # detect gaps >=100ms, filter later
     # Separate, more sensitive silence pass for GAP: a swallowed half-word is often
     # quiet enough that the -30dB pass calls it silence. MERGE/LONG keep the -30 pass.
