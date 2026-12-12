@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>風格室</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; height: 100vh; overflow: hidden; background: #0f1216; color: #e6e9ef;
+    font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: 14px; }
+  /* Mac 會把深底白字自動加粗,成品(無頭瀏覽器算圖)不會:關掉,粗細才跟成品一樣 */
+  .art, .thumb, .word { -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+
+  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; }
+  #stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  .frame { position: relative; overflow: hidden; background: #000; border-radius: 10px; }
+  .art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .art .sub { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; line-height: 1.32;
+    color: #fff; white-space: nowrap; }
+  #ig { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); border-top: 1px dashed #8b93a3;
+    color: #c3c9d5; font-size: 12px; text-align: center; padding-top: 8px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  #ig.show { opacity: 1; }
+  .mine { font-size: 13px; color: #8b93a3; }
+
+  .right { flex: 0 0 456px; display: flex; flex-direction: column; border-left: 1px solid #232833; min-height: 0; }
+  .opts { flex: 1; overflow-y: auto; padding: 16px; }
+  h2 { font-size: 13px; font-weight: 600; margin: 24px 0 8px; color: #c3c9d5; }
+  h2:first-child { margin-top: 0; }
+  .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chips { display: flex; gap: 8px; }
+  .chips button { flex: 1; height: 36px; border-radius: 8px; background: #141a24; border: 1px solid #2c3444; font-size: 13px; color: #c3c9d5; }
+  .chips button:hover { border-color: #56617a; }
+  .chips button.on { border-color: #f5c542; color: #f5c542; }
+  .sub-opts { margin-top: 16px; padding-left: 12px; border-left: 2px solid #2c3444; }
+  .row { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; min-height: 40px; font-size: 13px; color: #c3c9d5; }
+  .fonts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .pick { background: #141a24; border: 1px solid #2c3444; border-radius: 8px; padding: 0; overflow: hidden; }
+  .pick:hover { border-color: #56617a; }
+  .pick.on { border-color: #f5c542; box-shadow: 0 0 0 1px #f5c542; }
+  .pick .cap { display: block; padding: 6px 4px; font-size: 13px; }
+  .pick .cap small { display: block; font-size: 12px; color: #8b93a3; margin-top: 2px; }
+  .pick.on .cap { color: #f5c542; }
+  .thumb { position: relative; overflow: hidden; width: 100%; background: #000; }
+  .word { height: 48px; display: flex; align-items: center; justify-content: center; font-size: 22px; white-space: nowrap; }
+  .tabs { display: flex; gap: 24px; padding: 0 16px; border-bottom: 1px solid #232833; }
+  .tabs button { height: 52px; padding: 0; background: none; border: none; border-bottom: 2px solid transparent; font-size: 15px; color: #8b93a3; }
+  .tabs button:hover { color: #e6e9ef; }
+  .tabs button.on { color: #f5c542; border-color: #f5c542; }
+  section h2:first-child { margin-top: 0; }
+  .colors { display: flex; gap: 10px; }
+  .colors button { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #4a5468; padding: 0; }
+  .colors button.on { box-shadow: 0 0 0 2px #f5c542; }
+  .colors .own { flex: none; position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #0f1216; cursor: pointer;
+    background: conic-gradient(#ff4d4d, #ffd84d, #4dff88, #4dd2ff, #6b4dff, #ff4dd2, #ff4d4d); }
+  .colors .own.on { box-shadow: 0 0 0 2px #f5c542; }
+  .colors .own:focus-within { outline: 2px solid #f5c542; outline-offset: 2px; }
+  .colors .own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  label.sl { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 12px; height: 32px; color: #c3c9d5; font-size: 13px; }
+  label.sl span:last-child { text-align: right; color: #8b93a3; }
+  input[type=range] { width: 100%; accent-color: #f5c542; }
+  .done { border-top: 1px solid #232833; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  #sum { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; color: #aab2c2; }
+  #copy { height: 40px; padding: 0 20px; background: #f5c542; color: #1a1400; border: none; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+  #copy:hover { background: #ffd35c; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div id="stage"><div class="frame" id="main"></div></div>
+    <div class="mine" id="mine">這是你的影片，做出來就長這樣</div>
+  </div>
+  <div class="right">
+    <div class="tabs" id="tabs"></div>
+    <div class="opts">
+      <section id="p-looks">
+        <h2>字型</h2>
+        <div class="fonts" id="fonts"></div>
+        <h2>顏色</h2>
+        <div class="row"><span>字</span><div class="colors" id="c-text"></div></div>
+        <div class="row"><span>重點字</span><div class="colors" id="c-hl"></div></div>
+        <h2>讓字更清楚（選一個）</h2>
+        <div class="chips" id="chips"></div>
+        <div class="sub-opts" id="o-shadow">
+          <label class="sl"><span>陰影</span><input type="range" id="shadow" min="10" max="100" step="5"><span></span></label>
+        </div>
+        <div class="sub-opts" id="o-box">
+          <div class="row"><span>底框</span><div class="colors" id="c-box"></div></div>
+          <label class="sl"><span>濃淡</span><input type="range" id="boxmix" min="10" max="100" step="5"><span></span></label>
+          <label class="sl"><span>大小</span><input type="range" id="box_pad" min="10" max="60" step="2"><span></span></label>
+          <label class="sl"><span>圓角</span><input type="range" id="box_radius" min="0" max="60" step="2"><span></span></label>
+        </div>
+        <div class="sub-opts" id="o-stroke">
+          <div class="row"><span>描邊</span><div class="colors" id="c-stroke"></div></div>
+          <label class="sl"><span>粗細</span><input type="range" id="stroke_width" min="1" max="12"><span></span></label>
+        </div>
+        <h2>大小和位置</h2>
+        <label class="sl"><span>字大小</span><input type="range" id="font_size" step="2"><span></span></label>
+        <label class="sl"><span>高低</span><input type="range" id="sub_bottom" step="10"><span></span></label>
+      </section>
+      <section id="p-grades">
+        <div class="grades" id="grades"></div>
+        <h2>強度</h2>
+        <label class="sl"><span id="mixname"></span><input type="range" id="mix" min="0" max="100" step="5"><span></span></label>
+      </section>
+    </div>
+    <div class="done"><div id="sum" aria-live="polite"></div><button id="copy">複製這組風格</button></div>
+  </div>
+<!-- __風格室DATA__ -->
+<script>
+(() => {
+  const D = window.__風格室, $ = (id) => document.getElementById(id);
+  if (!D) { document.body.textContent = "這是範本。請跟 AI 說「打開風格室」，它會放進你的影片再幫你打開。"; return; }
+  const YELLOW = ["#FFD400", "黃"], PINK = ["#FF2F6E", "桃紅"], WHITE = ["#FFFFFF", "白"], BLACK = ["#111111", "黑"], BLUE = ["#7FD4FF", "淺藍"], CREAM = ["#FFF1D0", "奶油"];
+  const HLS = [YELLOW, ["#FF9A3C", "橘"], PINK, ["#7B5CFF", "紫"], ["#2FC77A", "綠"], BLUE, WHITE];
+  const TEXTS = [WHITE, CREAM, YELLOW, PINK, BLUE, BLACK];
+  const DARKS = [["#000000", "純黑"], WHITE, ["#1E3A5F", "深藍"], ["#5A2A2A", "酒紅"], PINK, YELLOW];
+  // 欄位名字跟 gen_captions 的參數一樣,複製出去不用再翻譯
+  const S = { ...D.start, sub_bottom: D.safeBottom, grade: "auto", ...D.current };
+  // 陰影、底框、描邊擇一。換走再換回來,還是剛剛調的樣子
+  const keep = { box: S.box || "#000000@70", stroke: S.stroke || "#000000", shadow: S.shadow || 80 };
+  const OPTS = [["shadow", "陰影", 0], ["box", "底框", null], ["stroke", "描邊", null]];
+  const TABS = [["p-looks", "字幕"], ["p-grades", "濾鏡"]];
+  let tab = "p-looks";
+  const shot = 0;
+  if (D.raw) $("mine").textContent = "這是你的影片。字幕先放示範句，剪的時候會換成你講的話";
+
+  const ff = document.createElement("style");
+  ff.textContent = Object.values(D.fonts).map((f) => f.face).join("\n");
+  document.head.append(ff);
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const famOf = (name) => D.fonts[name].families.map((n) => `"${n}"`).join(",") + ",sans-serif";
+  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const [boxColor, boxMix] = [(b) => b.split("@")[0], (b) => +(b.split("@")[1] || 100)];
+  // 底框、描邊、陰影:跟 gen_captions.mix_css() 同一套規則,改一邊要改另一邊
+  const mixCss = (s) => {
+    let css = `display:inline-block; color:${s.text_color}; font-weight:700;`, side = 0;
+    if (s.box) {
+      css += ` background:rgba(${rgb(boxColor(s.box)).join(",")},${boxMix(s.box) / 100}); padding:${Math.round(s.box_pad * .4)}px ${s.box_pad}px; border-radius:${s.box_radius}px;`;
+      side += s.box_pad;
+    }
+    if (s.stroke) { css += ` -webkit-text-stroke:${s.stroke_width * 2}px ${s.stroke}; paint-order:stroke fill;`; side += s.stroke_width; }
+    if (s.shadow) css += ` text-shadow:0 3px 14px rgba(0,0,0,${.85 * s.shadow / 100}),0 1px 3px rgba(0,0,0,${.9 * s.shadow / 100});`;
+    return [css, side];
+  };
+  const [gradeBase, gradeMix] = [(g) => g.split("@")[0], (g) => +(g.split("@")[1] || 100)];
+  // 長句縮小:跟 gen_captions.build() 同一套算法
+  const fit = (s, c) => {
+    const room = D.w - 2 * D.safeRight - 2 * mixCss(s)[1] - 8;
+    const width = (t) => [...t].reduce((n, ch) => n + (ch === " " ? .55 : /\s/.test(ch) ? 0 : ch.codePointAt(0) < 0x2E80 ? .55 : 1), 0);
+    let u = width(c.text);
+    if (c.hl) u += .2 * width(c.hl);
+    return Math.min(s.font_size, Math.floor(room / u * 10) / 10);
+  };
+  const line = (s, text, hl) => {
+    const i = hl ? text.indexOf(hl) : -1, inner = el("span"); inner.style.cssText = mixCss(s)[0];
+    if (i < 0) { inner.append(text); return inner; }
+    const kw = el("span", "", hl); kw.style.cssText = `color:${s.hl_color}; font-size:1.2em;`;
+    inner.append(text.slice(0, i), kw, text.slice(i + hl.length));
+    return inner;
+  };
+  // 一張「成品大小」的畫面,整個縮放:看到的比例就是成品的比例
+  const photo = (s, c, scale) => {
+    const a = el("div", "art"); a.style.cssText = `width:${D.w}px;height:${D.h}px;transform:scale(${scale})`;
+    const raw = el("img"), img = el("img"); raw.src = c.img.raw; raw.alt = img.alt = "";
+    img.src = c.img[gradeBase(s.grade)]; img.style.opacity = gradeMix(s.grade) / 100;
+    a.append(raw, img);
+    return a;
+  };
+
+  let igOn = false;
+  const drawMain = () => {
+    const c = D.shots[shot], box = $("stage"), k = Math.min(box.clientWidth / D.w, box.clientHeight / D.h);
+    const m = $("main"); m.style.width = D.w * k + "px"; m.style.height = D.h * k + "px";
+    const a = photo(S, c, k), sub = el("div", "sub");
+    sub.style.cssText = `bottom:${S.sub_bottom}px;font-family:${famOf(S.font)};font-weight:${D.fonts[S.font].weight};font-size:${fit(S, c)}px`;
+    sub.append(line(S, c.text, c.hl)); a.append(sub);
+    const ig = el("div", igOn ? "show" : "", "IG 的帳號和按鈕會蓋到這裡"); ig.id = "ig"; ig.style.height = D.safeBottom * k + "px";
+    m.replaceChildren(a, ig);
+  };
+
+  const pick = (label, on, body, set, note) => {
+    const b = el("button", "pick" + (on ? " on" : "")); b.setAttribute("aria-pressed", on); b.dataset.k = label;
+    const cap = el("span", "cap", label); if (note) cap.append(el("small", "", note));
+    b.append(body, cap);
+    b.onclick = () => { Object.assign(S, set); draw(); };
+    return b;
+  };
+  const thumb = (s) => {
+    const t = el("div", "thumb"), H = 96, k = 136 / D.w, a = photo(s, D.shots[shot], k);
+    t.style.height = H + "px";
+    a.style.top = -Math.max(0, Math.min(D.h * k - H, D.h * k * .12)) + "px"; a.style.transform = `scale(${k * 1.02})`;
+    t.append(a);
+    return t;
+  };
+
+  // 一排顏色,最後一顆開色盤自己挑
+  const colorRow = (id, list, now, choose) => {
+    const known = list.some(([c]) => c === now), dial = el("label", "own" + (known ? "" : " on")), inp = el("input");
+    dial.title = "自己挑顏色"; inp.type = "color"; inp.value = now; inp.setAttribute("aria-label", "自己挑顏色"); dial.append(inp);
+    if (!known) dial.style.background = now;
+    inp.oninput = () => { choose(inp.value.toUpperCase()); dial.style.background = inp.value; drawMain(); };   // 色盤開著時只換畫面,不重畫按鈕
+    inp.onchange = draw;
+    $(id).replaceChildren(...list.map(([c, n]) => {
+      const b = el("button", now === c ? "on" : ""); b.title = n; b.setAttribute("aria-label", n); b.setAttribute("aria-pressed", now === c);
+      b.style.background = c; b.onclick = () => { choose(c); draw(); }; return b;
+    }), dial);
+  };
+
+  const draw = () => {
+    const f = document.activeElement, box = f && f.closest && f.closest("[id]"), at = box ? [...box.children].indexOf(f) : -1;
+    drawMain();
+    $("tabs").replaceChildren(...TABS.map(([id, n]) => {
+      const b = el("button", tab === id ? "on" : "", n); b.setAttribute("aria-pressed", tab === id);
+      b.onclick = () => { tab = id; draw(); }; return b;
+    }));
+    for (const [id] of TABS) $(id).hidden = id !== tab;
+    $("fonts").replaceChildren(...Object.keys(D.fonts).map((n) => {
+      const w = el("div", "word", "今天"); w.style.fontFamily = famOf(n); w.style.fontWeight = D.fonts[n].weight;
+      return pick(n, S.font === n, w, { font: n });
+    }));
+    colorRow("c-text", TEXTS, S.text_color, (c) => { S.text_color = c; });
+    colorRow("c-hl", HLS, S.hl_color, (c) => { S.hl_color = c; });
+    const now = OPTS.find(([k]) => S[k]);
+    $("chips").replaceChildren(...[...OPTS, [null, "都不要"]].map(([k, n]) => {
+      const on = k === (now ? now[0] : null), b = el("button", on ? "on" : "", n); b.setAttribute("aria-pressed", on);
+      b.onclick = () => {
+        if (now) { keep[now[0]] = S[now[0]]; S[now[0]] = now[2]; }
+        if (k) S[k] = keep[k];
+        draw();
+      };
+      return b;
+    }));
+    for (const [k] of OPTS) $("o-" + k).hidden = !S[k];
+    if (S.box) colorRow("c-box", DARKS, boxColor(S.box), (c) => { S.box = c + "@" + boxMix(S.box); });
+    if (S.stroke) colorRow("c-stroke", DARKS, S.stroke, (c) => { S.stroke = c; });
+    $("grades").replaceChildren(...D.grades.map(([g, n, note]) => pick(n, gradeBase(S.grade) === g, thumb({ ...S, grade: g }), { grade: g }, note)));
+    nums();
+    if (at >= 0 && box.children[at]) box.children[at].focus({ preventScroll: true });   // 重畫後焦點留在原地
+  };
+  const gradeName = () => (D.grades.find(([g]) => g === gradeBase(S.grade)) || [, S.grade])[1];
+  // 拉桿:[欄位, 顯示什麼, 怎麼存(沒寫 = 直接存)]
+  const SLIDERS = {
+    shadow: [() => S.shadow, (v) => v + "%"],
+    boxmix: [() => S.box && boxMix(S.box), (v) => v + "%", (v) => { S.box = boxColor(S.box) + "@" + v; }],
+    box_pad: [() => S.box_pad, (v) => v], box_radius: [() => S.box_radius, (v) => v ? v : "直角"],
+    stroke_width: [() => S.stroke_width, (v) => v], font_size: [() => S.font_size, (v) => v],
+    sub_bottom: [() => S.sub_bottom, (v) => v < D.safeBottom - 9 ? "會被蓋" : v < D.safeBottom + 10 ? "標準" : "往上"],
+    mix: [() => gradeMix(S.grade), (v) => v + "%", (v) => { S.grade = gradeBase(S.grade) + (v === 100 ? "" : "@" + v); }],
+  };
+  const gradeText = () => gradeName() + (gradeMix(S.grade) === 100 ? "" : " " + gradeMix(S.grade) + "%");
+  const nums = () => {
+    for (const [id, [get, show]] of Object.entries(SLIDERS)) { $(id).value = get(); $(id).nextElementSibling.textContent = show(get()); }
+    $("mixname").textContent = gradeName();
+    $("sum").textContent = ["字幕" + S.font, ...OPTS.filter(([k]) => S[k]).map(([, n]) => n), "字 " + S.font_size, "濾鏡" + gradeText()].join("、");
+    $("copy").textContent = "複製這組風格";
+  };
+  const range = (id, lo, hi, now) => { $(id).min = Math.min(lo, now); $(id).max = Math.max(hi, now); };   // 上次存的比較極端也放得下
+  range("font_size", 44, 100, S.font_size); range("sub_bottom", D.safeBottom, D.safeBottom + Math.round(D.h * .0208) * 10, S.sub_bottom);
+  range("box_pad", 10, 60, S.box_pad); range("box_radius", 0, 60, S.box_radius); range("stroke_width", 1, 12, S.stroke_width);
+  for (const [id, [, , put]] of Object.entries(SLIDERS)) {
+    $(id).oninput = (e) => { const v = +e.target.value; if (put) put(v); else S[id] = v; igOn = id === "sub_bottom"; drawMain(); nums(); };
+    $(id).onchange = () => { igOn = false; draw(); };
+  }
+
+  $("copy").onclick = async () => {
+    const g = { style: "mix", font: S.font, "font-size": S.font_size, "sub-bottom": S.sub_bottom + "px", "text-color": S.text_color, "hl-color": S.hl_color, shadow: S.shadow };
+    if (S.box) Object.assign(g, { box: S.box, "box-pad": S.box_pad, "box-radius": S.box_radius });
+    if (S.stroke) Object.assign(g, { stroke: S.stroke, "stroke-width": S.stroke_width });
+    const text = "風格室選好了：" + $("sum").textContent + "\n請照這組做這支影片，並存進 風格檔.json（其他欄位不要動）：\n"
+      + JSON.stringify({ gen_captions: g, grade: S.grade });
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const t = el("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove();
+    }
+    $("copy").textContent = ok ? "已複製" : "複製沒成功";
+    $("sum").textContent = ok ? "回到跟 AI 的對話，貼上送出就好。" : "請再按一次。還是不行就把這行打給 AI：" + $("sum").textContent;
+  };
+  window.addEventListener("resize", () => drawMain());
+  draw();
+  document.fonts.ready.then(() => drawMain());
+})();
+</script>
+</body>
+</html>

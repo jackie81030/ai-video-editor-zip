@@ -14,12 +14,16 @@
                  帶這個旗標時,審片頁不會再疊一層預覽字幕 — 否則畫面上會出現
                  兩層字幕互相重疊。預設會自動判斷:檔名以「成品」開頭就當作已燒進去。
                  --no-burned-in 可強制關掉自動判斷。
+    --edl <edl.json>  在時間軸上把 AI 剪過的每一刀斷開、編號,使用者點了可以說「剪太多／剪太少」。
+                 不給就自動找 <審片區>/../工作檔/edl.json。影片長度跟 edl 對不起來
+                 (例如成品前面多了片頭)就不標,避免標錯位置。
     --no-open    產生完不要幫使用者打開(預設會用瀏覽器直接打開這頁 —
                  學員回報 15 次找不到審片區/成品,AI 直接幫他開的那幾次全部一次解決)。
 
 每輪產生時會寫入一個「輪次戳記」。審片頁看到新的戳記,就知道這是 AI 出的新一版,
 會把上一輪殘留的註解清掉 — 使用者不用再一則一則點叉叉。
 """
+import base64
 import json
 import os
 import shutil
@@ -32,9 +36,68 @@ MARKER_START = "<!-- __審片AUTO__"
 MARKER_END = "-->"
 
 
+def find_seams(edl_path, video: Path) -> list:
+    """edl 的 ranges 依序接起來 = 這支影片。回傳每個接點在影片裡的秒數,和原始影片剪掉的那一段。"""
+    auto = edl_path is None
+    if auto:
+        edl_path = video.parent.parent / "工作檔" / "edl.json"
+        if not edl_path.exists():
+            return []
+    try:
+        rs = [(r.get("source"), float(r["start"]), float(r["end"]))
+              for r in json.loads(edl_path.read_text(encoding="utf-8-sig")).get("ranges", [])]
+        dur = float(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+            capture_output=True, text=True, check=True).stdout.strip())
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        print(f"[提醒] 沒辦法標出剪點({type(e).__name__}),審片頁其他功能照常")
+        return []
+    total = sum(b - a for _, a, b in rs)
+    if abs(total - dur) > 0.6:
+        print(f"[提醒] 影片 {dur:.1f} 秒,edl 加起來 {total:.1f} 秒,對不起來,這次不標剪點")
+        return []
+    out, t = [], 0.0
+    for (s1, a1, b1), (s2, a2, _) in zip(rs, rs[1:]):
+        t += b1 - a1
+        if s1 == s2 and abs(a2 - b1) < 0.02:   # 沒有真的剪掉東西
+            continue
+        out.append({"t": round(t, 3), "a": round(b1, 3), "b": round(a2, 3)})
+    return out
+
+
+def film_strip(video: Path):
+    """整支片平均抽 120 格小圖拼成一張,時間軸用它鋪出畫面(像剪輯軟體)。抽不出來就回傳 None,時間軸只畫色塊。"""
+    n, cols, h = 120, 12, 112
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "format=duration",
+             "-of", "csv=p=0", str(video)], capture_output=True, text=True, check=True).stdout
+        dur = float(out.strip())
+        # 橫式影片只取中間正方形,不然一格就吃掉半條時間軸
+        vf = (f"fps={n}/{dur},scale=-2:{h},crop='min(iw,{h})':{h},tile={cols}x{n // cols}")
+        jpg = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(video), "-an", "-vf", vf, "-frames:v", "1",
+             "-q:v", "5", "-f", "image2pipe", "-c:v", "mjpeg", "-"],
+            capture_output=True, check=True).stdout
+        size = subprocess.run(
+            ["ffprobe", "-v", "error", "-f", "mjpeg", "-show_entries", "stream=width,height", "-of", "csv=p=0", "-"],
+            input=jpg, capture_output=True, check=True).stdout.decode().strip().split(",")
+        w = int(size[0]) // cols
+    except (OSError, ValueError, IndexError, subprocess.CalledProcessError) as e:
+        print(f"[提醒] 時間軸的畫面縮圖沒做出來({type(e).__name__}),其他功能照常")
+        return None
+    return {"src": "data:image/jpeg;base64," + base64.b64encode(jpg).decode(), "n": n, "cols": cols, "w": w, "h": h}
+
+
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    argv = sys.argv[1:]
+    edl_path = None
+    if "--edl" in argv:
+        k = argv.index("--edl")
+        edl_path = Path(argv[k + 1]) if k + 1 < len(argv) else None
+        del argv[k:k + 2]
+    args = [a for a in argv if not a.startswith("--")]
+    flags = {a for a in argv if a.startswith("--")}
     if len(args) < 2:
         print(__doc__)
         return 1
@@ -55,7 +118,7 @@ def main() -> int:
     if not template.exists():
         print(f"[X] 找不到 {template}")
         return 1
-    if not (review_dir / video_name).exists():
+    if not (review_dir / video_name).exists() and not Path(video_name).is_absolute():
         print(f"[X] 審片區裡沒有 {video_name} — 先把影片複製進去再產生這頁")
         return 1
 
@@ -63,7 +126,7 @@ def main() -> int:
     # 但 Safari 擋 file:// 往上層抓檔 → 只有 Safari 的 Mac(原廠狀態很常見)
     # 頁面一片空白,學員以為自己弄壞了(實測回報)。
     # macOS 用 APFS clone(秒複製、不佔額外空間),失敗退 hard link,再退真複製。
-    if "/" in video_name:
+    if "/" in video_name or os.sep in video_name:
         src = (review_dir / video_name).resolve()
         dest = review_dir / src.name
         # 同名舊檔一定要換掉:以前只在「不存在」時才複製,重出新版後審片區永遠停在
@@ -114,11 +177,29 @@ def main() -> int:
             except (json.JSONDecodeError, OSError):
                 pass
 
+    # 工具包附的字型(圓體、什錦黑、楷體)要跟這頁放一起,預覽字幕才是同一款字
+    font_css = ""
+    if cap_style and not burned_in:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from gen_captions import FONTS, copy_fonts, font_face_css
+        if FONTS.get(cap_style.get("font"), {}).get("file"):
+            try:
+                copy_fonts(cap_style["font"], review_dir)
+                font_css = f"<style>{font_face_css(cap_style['font'])}</style>"
+            except FileNotFoundError as e:
+                print(f"[提醒] {e}")
+
     # round:這一版的戳記。審片頁比對到不一樣,就把上一輪的舊註解清掉。
     meta = {"video": video_name, "round": time.strftime("%Y%m%d-%H%M%S"),
             "project": review_dir.resolve().parent.name,
             "burnedIn": burned_in, "capStyle": cap_style}
-    inject = ("<script>window.__審片AUTO = "
+    seams = find_seams(edl_path, review_dir / video_name)
+    if seams:
+        meta["seams"] = seams
+    film = film_strip(review_dir / video_name)
+    if film:
+        meta["film"] = film
+    inject = (font_css + "<script>window.__審片AUTO = "
               + json.dumps(meta, ensure_ascii=False)[:-1]
               + f', "subs": {subs_txt}}};</script>')
 
@@ -126,6 +207,8 @@ def main() -> int:
     out.write_text(html[:start] + inject + html[end:], encoding="utf-8")
     n = "?" if subs_txt == "null" else len(json.loads(subs_txt))
     burned_note = ",字幕已燒進畫面(不疊預覽字幕)" if burned_in else ""
+    if seams:
+        burned_note += f",標出 AI 剪過的 {len(seams)} 刀"
     print(f"[OK] 產生 {out}(影片 {video_name},字幕 {n} 句{burned_note})— 雙擊即審,免拖檔")
     if "--no-open" not in flags:
         # Windows 內建 python 不會自動把本資料夾放進 import 路徑(學員回報 2026-12)

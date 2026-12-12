@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>審片 — 影片註解</title>
+<title>審片｜影片註解</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -14,85 +14,93 @@
     display: flex; flex-direction: column; height: 100vh;
   }
   header {
-    padding: 10px 16px; border-bottom: 1px solid #232833;
+    padding: 8px 16px; border-bottom: 1px solid #232833;
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   }
   header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .5px; }
-  header .hint { font-size: 12px; color: #8b93a3; }
+  header .hint { font-size: 11px; color: #8b93a3; }
   .filebtn {
     font-size: 13px; background: #1c2230; border: 1px solid #2c3444; color: #e6e9ef;
-    padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    padding: 8px 12px; border-radius: 6px; cursor: pointer;
   }
   .filebtn:hover { background: #232b3b; }
   main { flex: 1; display: flex; min-height: 0; }
+  .tools { display: flex; flex-direction: column; gap: 8px; }
+  .tbar, .arow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .arow { min-height: 32px; justify-content: flex-start; flex-wrap: nowrap; white-space: nowrap; }
+  .arow [hidden] { display: none !important; }
+  .tools .cg { display: flex; align-items: center; gap: 8px; }
+  .tools button { height: 32px; padding: 0 12px; background: #1c2230; border: 1px solid #2c3444; color: #e6e9ef;
+    border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .tools button:hover:not(:disabled) { background: #232b3b; }
+  .tools button.on { background: #f5c542; color: #1a1400; border-color: #f5c542; }
+  .tools .pbtn { font-size: 14px; min-width: 84px; }
+  .pbtn::after { content: "空白鍵"; font-size: 11px; color: #7d879a; margin-left: 8px; }
+  body.auto header { display: none; }
 
   /* left: video only (gets nearly full height — best for vertical 9:16) */
-  .left { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 16px; gap: 12px; }
+  .left { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 12px 16px 8px; gap: 8px; }
   .stage {
-    flex: 1; min-height: 0; background: #000; border-radius: 12px; overflow: hidden;
+    flex: 1; min-height: 0; background: #000; border-radius: 10px; overflow: hidden;
     display: flex; align-items: center; justify-content: center; position: relative;
   }
   .stage.empty { border: 2px dashed #2c3444; }
-  .stage .drop-hint { color: #6b7385; font-size: 14px; text-align: center; padding: 24px; }
+  .stage .drop-hint { color: #6b7385; font-size: 13px; text-align: center; padding: 24px; }
   video { max-width: 100%; max-height: 100%; display: none; }
   video.loaded { display: block; }
 
   /* 兩排共用同一個 grid:第 1 排時間軸、第 2 排選段條 — 中間欄一樣寬,自然對齊 */
-  .controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; min-width: 0; }
+  .controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 8px; align-items: center; min-width: 0; }
   .controls .cg { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-wrap: wrap; min-width: 0; }
   .controls button {
     background: #1c2230; border: 1px solid #2c3444; color: #e6e9ef;
-    width: 40px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    width: 40px; height: 32px; border-radius: 6px; cursor: pointer; font-size: 13px;
   }
-  .controls .rangebtn { width: auto; height: auto; }
+  .controls .rangebtn { width: auto; height: 32px; }
   .controls button:hover { background: #232b3b; }
   kbd {
-    font-family: inherit; font-size: 10px; background: #2a3140; color: #9aa3b5;
-    border: 1px solid #3a4456; border-radius: 4px; padding: 0 4px; margin-left: 5px;
+    font-family: inherit; font-size: 11px; background: none; color: #7d879a;
+    border: none; padding: 0; margin-left: 6px;
   }
+  kbd.dot { font-size: 15px; font-weight: 700; line-height: 1; }
   .time { font-variant-numeric: tabular-nums; font-size: 13px; color: #aab2c2; min-width: 96px; }
   /* 改字幕的操作提示:接在最上面那條快捷鍵後面,自己一行(動作在右邊字幕列表上做)。
      注意不要塞進 .controls — 那是三欄 grid,多一個子元素會把整個版面錯開一格。 */
-  .hint-sub { display: block; margin-top: 3px; color: #6f7789; }
+  .hint-sub { display: block; margin-top: 4px; color: #6f7789; }
   input[type=range].scrub { flex: 1; accent-color: #f5c542; }
 
-  /* note composer (now lives in the right column) */
-  .composer { padding: 12px 16px; border-bottom: 1px solid #232833; }
-  .stamp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   .stamp {
     font-variant-numeric: tabular-nums; background: #f5c542; color: #1a1400;
-    font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 6px;
+    font-weight: 700; font-size: 13px; padding: 4px 8px; border-radius: 6px;
   }
-  .stamp-row .small { font-size: 12px; color: #8b93a3; }
-  .compose-input { display: flex; gap: 8px; }
-  textarea#note {
-    flex: 1; resize: none; height: 58px; background: #10151d; color: #e6e9ef;
-    border: 1px solid #2c3444; border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 15px;
-  }
-  textarea#note:focus { outline: none; border-color: #f5c542; }
+  .arow .stamp { flex: none; white-space: nowrap; }
+  #note { flex: 1 1 0; min-width: 60px; height: 32px; padding: 0 12px; background: #10151d; color: #e6e9ef;
+    border: 1px solid #3a4456; border-radius: 6px; font: inherit; font-size: 14px; }
+  #note:focus { outline: none; border-color: #f5c542; }
+  #note::placeholder { color: #8b93a3; }
   .addbtn {
-    background: #f5c542; color: #1a1400; border: none; border-radius: 8px;
-    padding: 0 16px; font-weight: 700; cursor: pointer; font-size: 14px;
+    background: #1c2230; color: #e6e9ef; border: 1px solid #2c3444; border-radius: 6px;
+    padding: 0 16px; font-weight: 600; cursor: pointer; font-size: 13px;
   }
-  .addbtn:disabled { opacity: .4; cursor: default; }
+  .addbtn:disabled { background: #161b25; border-color: #232833; color: #565e6f; cursor: not-allowed; }
 
   /* right: note-taking + notes list */
-  .right { flex: 0 0 400px; border-left: 1px solid #232833; display: flex; flex-direction: column; min-width: 340px; overflow-y: auto; }
+  .right { flex: 0 0 360px; border-left: 1px solid #232833; display: flex; flex-direction: column; min-width: 340px; overflow-y: auto; }
   .right .rhead {
     padding: 12px 16px; border-bottom: 1px solid #232833;
     display: flex; align-items: center; justify-content: space-between;
   }
   .right .rhead .count { font-size: 13px; color: #aab2c2; }
   .copybtn {
-    background: #2b7a4b; color: #eafff1; border: none; padding: 7px 14px;
-    border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
+    background: #f5c542; color: #1a1400; border: none; padding: 8px 16px;
+    border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px;
   }
-  .copybtn:hover { background: #329055; }
-  .copybtn:disabled { opacity: .4; cursor: default; }
+  .copybtn:hover:not(:disabled) { background: #ffd35c; }
+  .copybtn:disabled { background: #161b25; border-color: #232833; color: #565e6f; cursor: not-allowed; }
   .notes { flex: 1 1 0; min-height: 110px; overflow-y: auto; padding: 8px; }
   .note {
     background: #141a24; border: 1px solid #222a38; border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+    padding: 8px 12px; margin-bottom: 8px; cursor: pointer;
   }
   .note:hover { border-color: #3a4456; }
   .note .nt { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
@@ -101,18 +109,18 @@
     background: none; border: none; color: #6b7385; cursor: pointer; font-size: 15px; line-height: 1;
   }
   .note .del:hover { color: #ff7a7a; }
-  .note .ntext { font-size: 14px; line-height: 1.45; color: #dfe4ee; white-space: pre-wrap; }
+  .note .ntext { font-size: 13px; line-height: 1.45; color: #dfe4ee; white-space: pre-wrap; }
   .empty-notes { color: #6b7385; font-size: 13px; text-align: center; padding: 32px 16px; line-height: 1.6; }
   .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: #2b7a4b; color: #eafff1; padding: 10px 18px; border-radius: 10px;
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: #232b3b; color: #e6e9ef; border: 1px solid #3a4456; padding: 8px 16px; border-radius: 10px;
     font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none;
   }
   .toast.show { opacity: 1; }
 
   /* 字幕即時預覽 — 疊在影片上,樣式貼近成品(思源宋體 白字黑框),
      跟右邊的字幕資料同一份:改字/斷句/併句會立刻反映在畫面上 */
-  #capoverlay { position: absolute; z-index: 5; pointer-events: none; overflow: hidden; }
+  #capoverlay { -webkit-font-smoothing: antialiased; position: absolute; z-index: 5; pointer-events: none; overflow: hidden; }
   #capoverlay .capline {
     position: absolute; left: 50%; transform: translateX(-50%); bottom: 12%;
     max-width: 96%; text-align: center; white-space: nowrap;
@@ -138,56 +146,81 @@
   #pen.active { pointer-events: auto; cursor: crosshair; }
   .controls button.on { background: #f5c542; color: #1a1400; border-color: #f5c542; }
   .controls .wbtn { width: auto; padding: 0 12px; font-size: 13px; white-space: nowrap; }
-  .cuthint { font-size: 11px; color: #6b7385; margin: -2px 0 10px; line-height: 1.5; }
+  .cuthint { font-size: 11px; color: #6b7385; margin: -2px 0 8px; line-height: 1.5; }
   .rhead .rbtns { display: flex; gap: 8px; align-items: center; }
-  .imgbtn { background: #1c2230; border: 1px solid #2c3444; color: #e6e9ef; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .imgbtn { background: #1c2230; border: 1px solid #2c3444; color: #e6e9ef; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
   .imgbtn:hover { background: #232b3b; }
-  .imgbtn:disabled { opacity: .4; cursor: default; }
-  .imgbtn:disabled:hover { background: #1c2230; }
-  .note .nthumb { display: block; margin-top: 8px; max-width: 100%; border-radius: 8px; border: 1px solid #2a3140; }
+  .imgbtn:disabled { background: #161b25; border-color: #232833; color: #565e6f; cursor: not-allowed; }
+
+  .note .nthumb { display: block; margin-top: 8px; max-width: 100%; border-radius: 6px; border: 1px solid #2a3140; }
 
   /* subtitle track — clickable lines, active line highlighted, dblclick to edit */
   /* 右欄比例:字幕約 2/3,下面(打字+註解列表)約 1/3,註解永遠看得到 */
   .subs { border-bottom: 1px solid #232833; display: flex; flex-direction: column; min-height: 120px; flex: 2 1 0; }
-  .subs .shead { padding: 8px 16px 4px; font-size: 12px; color: #8b93a3; display: flex; justify-content: space-between; align-items: center; }
+  .subs .shead { padding: 8px 16px 4px; font-size: 11px; color: #8b93a3; display: flex; justify-content: space-between; align-items: center; }
   .subs .slist { overflow-y: auto; padding: 4px 8px 8px; }
   .subline {
-    display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 7px;
+    display: flex; gap: 8px; align-items: baseline; padding: 8px 8px; border-radius: 6px;
     cursor: pointer; font-size: 15px; line-height: 1.5; color: #cdd4e0;
   }
   .subline.edited .stx { color: #7fd8a2; }
   .subline .stx input {
     width: 100%; background: #10151d; color: #e6e9ef; border: 1px solid #f5c542;
-    border-radius: 6px; padding: 3px 8px; font: inherit; font-size: 15px;
+    border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 15px;
   }
   .subline .mrg {
     opacity: 0; flex-shrink: 0; font-size: 11px; background: #1c2230; color: #8b93a3;
-    border: 1px solid #2c3444; border-radius: 6px; padding: 1px 7px; cursor: pointer; line-height: 1.6;
+    border: 1px solid #2c3444; border-radius: 6px; padding: 1px 8px; cursor: pointer; line-height: 1.6;
   }
   .subline:hover .mrg { opacity: 1; }
   .subline .mrg:hover { background: #232b3b; color: #e6e9ef; }
 
   /* range-select bar (CapCut 式拉區間) */
-  .rangebar {
-    position: relative; height: 28px; background: #161b25;
-    border: 1px solid #2c3444; border-radius: 6px; cursor: crosshair; touch-action: none;
+  .tlwrap {
+    overflow-x: auto; overflow-y: hidden; background: #161b25; border: 1px solid #2c3444;
+    border-radius: 6px; scrollbar-width: thin;
   }
+  .rangebar {
+    position: relative; height: 76px; width: 100%; min-width: 100%;
+    cursor: pointer; touch-action: none;
+  }
+  .rangebar .ruler { position: absolute; left: 0; right: 0; top: 0; height: 16px; pointer-events: none;
+    border-bottom: 1px solid #2c3444; }
+  .rangebar .ruler span { position: absolute; top: 1px; font-size: 11px; color: #6b7385;
+    font-variant-numeric: tabular-nums; padding-left: 3px; border-left: 1px solid #3a4456; height: 14px; }
   .rangebar .rsel {
-    position: absolute; top: 0; bottom: 0; background: rgba(255, 90, 90, .35);
+    position: absolute; top: 16px; bottom: 0; background: rgba(255, 90, 90, .35);
     border-left: 2px solid #ff5a5a; border-right: 2px solid #ff5a5a; display: none;
   }
-  .rangebar .rplay { position: absolute; top: 0; bottom: 0; width: 2px; background: #f5c542; }
+  .rangebar .rplay { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); z-index: 3; background: #f5c542; pointer-events: none; }
+  /* 剪好的片 = 一段一段的片段(畫在 canvas,裡面是這支片的畫面);AI 剪過的地方斷開,掛一個編號 */
+  .rangebar .clips { position: absolute; left: 0; top: 18px; width: 100%; height: 56px; pointer-events: none; }
+  .rangebar .seams { position: absolute; left: 0; right: 0; top: 16px; bottom: 0; pointer-events: none; }
+  .rangebar .seam { position: absolute; top: 0; bottom: 0; width: 20px; margin-left: -10px; cursor: pointer; pointer-events: auto; }
+  .rangebar .seam::before { content: ""; position: absolute; left: 9px; top: 2px; bottom: 2px; width: 2px; background: transparent; }
+  .rangebar .seam b { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 9px; box-shadow: 0 0 0 2px rgba(15,19,27,.7); background: #3a4456; color: #e6e9ef; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+  .rangebar .seam.tight b { min-width: 8px; width: 8px; height: 8px; padding: 0; font-size: 0; bottom: 8px; }
+  .rangebar .seam:hover b { background: #56627a; }
+  .rangebar .seam.marked b { background: #ff7a7a; color: #1a0d0d; }
+  .rangebar .seam.on { z-index: 2; }
+  .rangebar .seam.on::before { background: #f5c542; }
+  .rangebar .seam.on b { background: #f5c542; color: #1a1505; }
+  .seambox input { flex: 1 1 0; max-width: 420px; min-width: 60px; height: 32px; padding: 0 10px; background: #0f131b; border: 1px solid #2c3444;
+    border-radius: 6px; color: #e6e9ef; font: inherit; font-size: 13px; }
+  .seambox input:focus { outline: none; border-color: #f5c542; }
+  .seambox input::placeholder { color: #6b7385; }
+  .tools #seambox button.on { background: #2a2410; border-color: #f5c542; color: #f5c542; }
   .rangelabel {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    font-size: 12px; color: #ff8a8a; font-variant-numeric: tabular-nums;
-    pointer-events: none; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.8);
+    font-size: 13px; color: #aab2c2; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .rangebtn {
-    font-size: 12px; background: #3a1c1c; border: 1px solid #5a2c2c; color: #ffb0b0;
-    padding: 4px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    font-size: 13px; background: #1c2230; border: 1px solid #2c3444; color: #e6e9ef;
+    padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap;
   }
-  .rangebtn:hover { background: #4a2424; }
-  .rangebtn:disabled { opacity: .35; cursor: default; }
+  .rangebtn:hover:not(:disabled) { background: #232b3b; }
+  .rangebtn:disabled { background: #161b25; border-color: #232833; color: #565e6f; cursor: not-allowed; }
   .subline:hover { background: #191f2b; }
   .subline.active { background: #2a2410; color: #fff; }
   .subline .st { font-variant-numeric: tabular-nums; color: #6b7385; font-size: 11px; flex-shrink: 0; min-width: 34px; }
@@ -195,30 +228,30 @@
   .subline .stx { flex: 1; }
   .subline .sdot { color: #f5c542; opacity: 0; font-size: 11px; }
   .subline.noted .sdot { opacity: 1; }
-  .anchor-line { font-size: 12px; color: #f5c542; background: #211c0a; border: 1px solid #4a3f14; padding: 3px 8px; border-radius: 6px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .anchor-line { font-size: 11px; color: #f5c542; background: #211c0a; border: 1px solid #4a3f14; padding: 4px 8px; border-radius: 6px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* 反白字幕裡的詞 → 浮出「塗黃」小按鈕 */
   #hlpop {
     position: fixed; z-index: 50; display: none;
-    background: #FFD400; color: #1a1400; font-weight: 700; font-size: 12.5px;
-    padding: 5px 12px; border-radius: 7px; cursor: pointer; border: none;
+    background: #FFD400; color: #1a1400; font-weight: 700; font-size: 13px;
+    padding: 4px 12px; border-radius: 6px; cursor: pointer; border: none;
     box-shadow: 0 3px 10px rgba(0,0,0,.5);
   }
 
   /* 特效選單(FX picker)— 預設收起,省空間 */
   #fxtoggle { width: 100%; margin-top: 8px; background: #241c33; color: #d9c9ff;
-    border: 1px solid #4a3d63; border-radius: 8px; padding: 9px 12px;
+    border: 1px solid #4a3d63; border-radius: 6px; padding: 8px 12px;
     font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
   #fxtoggle.on { background: #3a2d55; border-color: #7c5cff; }
   #fxpanel { margin-top: 8px; border: 1px solid #2c2740; border-radius: 10px;
-    padding: 10px; background: #16131f; max-height: 300px; overflow-y: auto; }
+    padding: 8px; background: #16131f; max-height: 300px; overflow-y: auto; }
   .fxgroup { margin-bottom: 12px; }
   .fxgroup:last-child { margin-bottom: 2px; }
-  .fxgh { font-size: 12px; color: #9a92ad; margin-bottom: 6px; }
+  .fxgh { font-size: 11px; color: #9a92ad; margin-bottom: 8px; }
   .fxgh b { color: #d9c9ff; font-size: 13px; }
-  .fxrow { display: flex; flex-wrap: wrap; gap: 7px; }
+  .fxrow { display: flex; flex-wrap: wrap; gap: 8px; }
   .fxchip { width: 94px; background: #221d30; border: 1px solid #3a3350; border-radius: 10px;
-    padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+    padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
   .fxchip:hover { border-color: #7c5cff; }
   .fxchip.on { border-color: #f5c542; box-shadow: 0 0 0 1px #f5c542; }
   .fxchip .fxlbl { font-size: 11px; line-height: 1.2; color: #cfc7e0; text-align: center; }
@@ -247,7 +280,7 @@
   .pv.bar .lt { background: #111; border-left: 4px solid #ff5e5e; padding: 2px 7px; color: #fff; }
   .pv.pill .lt { background: #fff; color: #111; border-radius: 18px; padding: 2px 9px; }
   .pv.glasslt .lt { background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.4);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 7px; padding: 2px 7px; color: #fff; }
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 6px; padding: 2px 8px; color: #fff; }
   /* 數字卡 */
   .pv .card { padding: 4px 10px; border-radius: 7px; font-size: 15px; font-weight: 900; color: #ffd400; }
   .pv.solid .card { background: rgba(10,12,18,.85); }
@@ -275,6 +308,29 @@
     .controls { display: flex; flex-wrap: wrap; }
     .time { min-width: 0; }
   }
+
+  /* 快捷鍵說明收進「?」(unslop 2026-12-11:介面安靜,說明要時再看) */
+  .helpbtn { width: 28px; height: 28px; border-radius: 50%; background: #1c2230; border: 1px solid #2c3444;
+    color: #aab2c2; cursor: pointer; font-size: 13px; }
+  .tools .helpbtn { width: 32px; padding: 0; border-radius: 50%; color: #aab2c2; }
+  .tools .helpbtn:hover, .tools .helpbtn.on { background: #232b3b; color: #e6e9ef; border-color: #3a4456; }
+  .tools { position: relative; }
+  .helpbox { position: absolute; right: 0; bottom: 100%; margin-bottom: 8px; z-index: 20; font-size: 13px; color: #aab2c2; line-height: 1.7;
+    padding: 16px 20px; background: #1c2230; border: 1px solid #3a4456; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.5); max-width: 100%; }
+  .helpbox[hidden] { display: none; }
+  .helpbox:not([hidden]) { display: flex; gap: 32px; flex-wrap: wrap; }
+  .helpbox .hcol { display: flex; flex-direction: column; gap: 4px; }
+  .helpbox .hcol b { color: #e6e9ef; font-weight: 600; margin-bottom: 4px; }
+  .helpbox kbd { margin: 0 4px 0 0; font-size: 12px; color: #e6e9ef; }
+  .tlhint { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+  .tlhint > span { padding-right: 12px; margin-right: 12px; border-right: 1px solid #2c3444; }
+  .tlhint > span:nth-last-of-type(1) { border-right: none; }
+  /* 按下去要有感覺（Hallmark 2026-12-11） */
+  button:not(:disabled):active { transform: translateY(1px); filter: brightness(.92); }
+  button { transition: background-color .12s, border-color .12s, color .12s, transform .06s; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 <!-- __審片AUTO__ AI 產「審片區/開始審片.html」時,把本行整行換成:
      <script>window.__審片AUTO = {video:"<影片檔名>", subs:<字幕JSON內容>};</script>
@@ -283,60 +339,93 @@
 <body>
   <header>
     <h1>審片</h1>
-    <button class="filebtn" id="pick">＋ 加入檔案(影片 + 字幕)</button>
+    <button class="filebtn" id="pick">＋ 加入檔案（影片 + 字幕）</button>
     <input type="file" id="file" accept="video/*,.json,.srt,.vtt" multiple hidden />
-    <span class="hint">空白鍵 播放/暫停 · ←→ 前後1秒 · ,。前後1幀 · Ctrl+Z 上一步 · 想改的地方暫停 → 打註解 → Enter · 最後「複製全部」貼回 Claude
-      <span class="hint-sub">改字幕(在右邊那排句子上):雙擊改錯字 · 「/」斷句 · 選取那個詞就能塗黃 · 「併下句」合併</span>
-    </span>
   </header>
 
   <main>
     <div class="left">
       <div class="stage empty" id="stage">
-        <div class="drop-hint" id="drophint">把影片檔拖進來,或按上面「選擇影片檔」<br /><span style="font-size:12px;color:#565e6f">通常是 我的影片/你的專案/工作檔/preview_v*.mp4</span></div>
+        <div class="drop-hint" id="drophint">把影片檔拖進來，或按上面「選擇影片檔」<br /><span style="font-size:13px;color:#6b7385">通常是 我的影片/你的專案/工作檔/preview_v*.mp4</span></div>
         <video id="video" playsinline></video>
         <div id="capoverlay"><div class="capline" id="capline"></div></div>
-        <canvas id="pen"></canvas>
+        <canvas id="pen" aria-label="畫筆圖層：在畫面上圈出要改的位置"></canvas>
       </div>
 
-      <div class="controls">
-        <div class="cg">
-          <button id="playpause" title="播放/暫停 (空白鍵)">▶</button>
-          <button id="back1s" class="wbtn" title="往回 1 秒 (←)">−1秒<kbd>←</kbd></button>
-          <button id="backfr" class="wbtn" title="往回 1 格畫面 (,)">−1幀<kbd>,</kbd></button>
-          <button id="fwdfr" class="wbtn" title="往前 1 格畫面 (.)">+1幀<kbd>.</kbd></button>
-          <button id="fwd1s" class="wbtn" title="往前 1 秒 (→)">+1秒<kbd>→</kbd></button>
-          <span class="time" id="timelabel">0:00 / 0:00</span>
+      <!-- 影片下面兩排：上排播放＋畫筆＋時間軸縮放；時間軸；下排選段／微調（同一排切換，不會跳）
+           點或拖時間軸 = 影片跳到那裡（跟剪映一樣）；Shift＋拖 = 選一段 -->
+      <div class="tools">
+    <div class="helpbox" id="helpbox" hidden>
+      <div class="hcol"><b>看片</b>
+        <span><kbd>空白鍵</kbd> 播放／暫停</span>
+        <span><kbd>←</kbd><kbd>→</kbd> 前後 1 秒</span>
+        <span><kbd>,</kbd><kbd>.</kbd> 前後 1 格</span>
+        <span><kbd>Ctrl+Z</kbd> 上一步</span>
+        <span>點時間軸：跳到那裡</span>
+        <span>點編號：聽 AI 剪過的那一刀</span>
+        <span><kbd>Shift</kbd>＋拖時間軸：選一段</span></div>
+      <div class="hcol"><b>寫註解</b>
+        <span>在影片下面直接打字，按 Enter</span>
+        <span>點編號選剪太多／剪太少，選了就記下</span>
+        <span>最後按「複製全部」，貼回 Claude</span></div>
+      <div class="hcol"><b>改字幕（右邊那排句子）</b>
+        <span>雙擊：改錯字</span>
+        <span>打「/」：斷句</span>
+        <span>選取一個詞：塗黃</span>
+        <span>「併下句」：合併</span></div>
+    </div>
+        <div class="tbar">
+          <div class="cg">
+            <button id="playpause" class="pbtn" title="播放／暫停（空白鍵）">▶</button>
+            <button id="back1s" title="往回 1 秒（←）">−1秒<kbd>←</kbd></button>
+            <button id="backfr" title="往回 1 格畫面（,）">−1格<kbd class="dot">,</kbd></button>
+            <button id="fwdfr" title="往前 1 格畫面（.）">+1格<kbd class="dot">.</kbd></button>
+            <button id="fwd1s" title="往前 1 秒（→）">+1秒<kbd>→</kbd></button>
+            <span class="time" id="timelabel">0:00 / 0:00</span>
+          </div>
+          <div class="cg">
+            <button class="helpbtn" id="helpbtn" type="button" title="操作說明">?</button>
+            <button id="penToggle" title="在畫面上畫記">✎ 畫筆<kbd>P</kbd></button>
+            <button id="penClear" title="清掉目前的畫記">清除<kbd>C</kbd></button>
+          </div>
         </div>
-        <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0" />
-        <div class="cg">
-          <button id="penToggle" class="wbtn" title="在畫面上畫記">✎ 畫筆<kbd>P</kbd></button>
-          <button id="penClear" class="wbtn" title="清掉目前的畫記">清除<kbd>C</kbd></button>
+        <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0" hidden />
+        <div class="tlwrap" id="tlwrap">
+          <div class="rangebar" id="rangebar" title="點或拖＝跳到那裡；Shift＋拖＝選一段">
+            <div class="ruler" id="ruler"></div>
+            <canvas class="clips" id="clips"></canvas>
+            <div class="seams" id="seams"></div>
+            <div class="rsel" id="rsel"></div>
+            <div class="rplay" id="rplay" style="left:0"></div>
+          </div>
         </div>
-
-        <div class="cg">
-          <button class="rangebtn" id="rangein" style="background:#1c2230;border-color:#2c3444;color:#cdd4e0" title="影片停在爛段開頭,按這個">✂ 從這裡<kbd>I</kbd></button>
-          <button class="rangebtn" id="rangeout" style="background:#1c2230;border-color:#2c3444;color:#cdd4e0" title="影片停在爛段結尾,按這個">到這裡<kbd>O</kbd></button>
-        </div>
-        <div class="rangebar" id="rangebar" title="也可以直接在這條上拖一段">
-          <div class="rsel" id="rsel"></div>
-          <div class="rplay" id="rplay" style="left:0"></div>
-          <span class="rangelabel" id="rangelabel"></span>
-        </div>
-        <div class="cg">
-          <button class="rangebtn" id="rangecut" disabled>剪掉這段</button>
-          <button class="rangebtn" id="rangebroll" disabled style="background:#1c3222;border-color:#2c5a3c;color:#9fe0b5" title="這段蓋一段補充畫面(b-roll),人聲照播">加 b-roll</button>
-          <button class="rangebtn" id="rangeclear" disabled style="background:#1c2230;border-color:#2c3444;color:#8b93a3">取消</button>
+        <!-- 唯一的輸入框(Jake 2026-12-12「0 摩擦力」):黃色標籤說現在在講哪裡,中間按鈕跟著換,
+             右邊永遠是同一個框。選了/打了就記下,沒有「完成」要按。 -->
+        <div class="arow">
+          <span class="stamp" id="stamp">0:00</span>
+          <div class="cg" id="rangeg">
+            <button id="rangein" title="影片停在爛段開頭，按這個">✂ 從這裡<kbd>I</kbd></button>
+            <button id="rangeout" title="影片停在爛段結尾，按這個">到這裡<kbd>O</kbd></button>
+            <button id="rangecut" hidden>剪掉這段</button>
+            <button id="rangebroll" hidden title="這段蓋一段補充畫面（b-roll），人聲照播">加 b-roll</button>
+            <button id="rangeclear" hidden>取消</button>
+          </div>
+          <div class="cg" id="seambox" hidden>
+            <button id="seamplay" title="從這一刀前 2 秒開始播">再聽一次<kbd>R</kbd></button>
+            <button id="seammore" title="有字被切到，或接得太趕">剪太多<kbd>1</kbd></button>
+            <button id="seamless" title="還有停頓，或有多餘的字">剪太少<kbd>2</kbd></button>
+          </div>
+          <input id="note" type="text" autocomplete="off" />
+          <button class="addbtn" id="add" disabled>加註解<kbd>Enter</kbd></button>
         </div>
       </div>
-      <div class="cuthint" style="margin:0">選一段(「✂ 從這裡」→「到這裡」)之後:爛段按「剪掉這段」 · 想蓋補充畫面按「加 b-roll」</div>
     </div>
 
     <div class="right">
       <div class="rhead">
         <span class="count" id="count">0 則註解</span>
         <div class="rbtns">
-          <button class="imgbtn" id="undoBtn" disabled title="退回上一步改動(改字/斷句/併句/加註解/刪註解/剪接)">↺ 上一步<kbd id="undoKey">Ctrl+Z</kbd></button>
+          <button class="imgbtn" id="undoBtn" disabled title="退回上一步改動（改字/斷句/併句/加註解/刪註解/剪接）">↺ 上一步<kbd id="undoKey">Ctrl+Z</kbd></button>
           <button class="imgbtn" id="dlimg" style="display:none">下載畫記圖</button>
           <button class="copybtn" id="copy" disabled>複製全部</button>
         </div>
@@ -347,32 +436,21 @@
           <span id="subcount">字幕</span>
           <span>
             <span style="color:#565e6f">點句子跳到那裡 · </span>
-            <button id="captoggle" style="background:none;border:none;color:#f5c542;cursor:pointer;font-size:12px;padding:0">隱藏影片上的字幕</button>
+            <button id="captoggle" style="background:none;border:none;color:#aab2c2;cursor:pointer;font-size:13px;padding:0">隱藏影片上的字幕</button>
           </span>
         </div>
         <div class="slist" id="slist"></div>
       </div>
 
-      <div class="composer">
-        <div class="stamp-row">
-          <span class="stamp" id="stamp">0:00</span>
-          <span class="anchor-line" id="anchorline" style="display:none"></span>
-          <span class="small" id="stamphint">← 註解會標在這個時間點(暫停/拖時間軸來選)</span>
-        </div>
-        <div class="cuthint">剪接:拖區間條選「幾秒到幾秒」→「剪掉這段」 · 標位置:畫筆(P)在畫面上圈</div>
-        <div class="compose-input">
-          <textarea id="note" placeholder="打你想改的地方… 例如:這裡字幕蓋到臉 / 這段太鬆剪掉一點 / 這裡推進放大"></textarea>
-          <button class="addbtn" id="add" disabled>加註解</button>
-        </div>
-      </div>
-
-      <div class="fxwrap">
-        <button id="fxtoggle" type="button">🎬 字幕樣式 / 色調(整支的長相,挑了直接在影片上看)▾</button>
+      <!-- 字幕樣式/色調 搬到風格室(2026-12-11 Jake「字幕跟調色是不是可以拿掉 讓整個版面更寬鬆」)。
+           元素留著藏起來,舊的程式碼不用動;整支的長相以 風格檔.json 為準。 -->
+      <div class="fxwrap" hidden>
+        <button id="fxtoggle" type="button">🎬 字幕樣式 / 色調（整支的長相，挑了直接在影片上看）▾</button>
         <div id="fxpanel" style="display:none"></div>
       </div>
 
       <div class="notes" id="notes">
-        <div class="empty-notes" id="emptynotes">還沒有註解。<br />在影片裡想改的地方暫停,打字說要怎麼改,按 Enter。</div>
+        <div class="empty-notes" id="emptynotes">還沒有註解。<br />哪裡怪就點哪裡：點時間軸上的編號，<br />或在影片下面直接打字。</div>
       </div>
     </div>
   </main>
@@ -402,7 +480,7 @@
   let penMode = false, drawing = false, hasStrokes = false;
 
   // ---- 字幕軌 ----
-  const subsWrap = $("subs"), slist = $("slist"), subcount = $("subcount"), anchorline = $("anchorline");
+  const subsWrap = $("subs"), slist = $("slist"), subcount = $("subcount");
   let subs = [];          // [{start,end,text}]
   let activeSubIdx = -1;
 
@@ -528,13 +606,13 @@
       a.seg = false;   // 拆開又併回去 = 抵銷,恢復原狀
       saveSubEdits();
       renderSubList(); markNotedSubs();
-      showToast("已併回原句,抵銷了剛剛的斷句");
+      showToast("已併回原句，抵銷了剛剛的斷句");
     } else {
       a.seg = true;    // 標記:這句動過斷句(列表會亮綠)
       saveSubEdits();
-      addSubChangeNote(a.start, "字幕併句:「" + from[0] + "」+「" + from[1] + "」→「" + to + "」", "merge", from, to);
+      addSubChangeNote(a.start, "字幕併句：「" + from[0] + "」+「" + from[1] + "」→「" + to + "」", "merge", from, to);
       renderSubList(); markNotedSubs();
-      showToast("已併成一句(已加進下面的註解)");
+      showToast("已併成一句（已加進下面的註解）");
     }
   }
 
@@ -556,10 +634,10 @@
     subs.splice(i, 1, ...out);
     saveSubEdits();
     if (cancelled) {
-      showToast("已拆回原樣,抵銷了剛剛的併句");
+      showToast("已拆回原樣，抵銷了剛剛的併句");
     } else {
-      addSubChangeNote(s.start, "字幕斷句:「" + origText + "」→ 拆成 " + parts.map((p) => "「" + p + "」").join(" / "), "split", origText, parts.slice());
-      showToast("已拆成 " + parts.length + " 句(已加進下面的註解;時間先估,AI 會校準)");
+      addSubChangeNote(s.start, "字幕斷句：「" + origText + "」→ 拆成 " + parts.map((p) => "「" + p + "」").join(" / "), "split", origText, parts.slice());
+      showToast("已拆成 " + parts.length + " 句（已加進下面的註解;時間先估，AI 會校準）");
     }
     renderSubList(); markNotedSubs();
   }
@@ -613,12 +691,12 @@
     saveSubEdits();
     if (!cancelOppositeNote("hl", oldHl || null, newHl || null)) {
       const desc = newHl
-        ? (oldHl ? "字幕塗黃改成:「" + newHl + "」" : "字幕塗黃:「" + newHl + "」(整句:" + s.text + ")")
-        : "字幕取消塗黃:「" + oldHl + "」";
+        ? (oldHl ? "字幕塗黃改成：「" + newHl + "」" : "字幕塗黃：「" + newHl + "」(整句：" + s.text + ")")
+        : "字幕取消塗黃：「" + oldHl + "」";
       addSubChangeNote(s.start, desc, "hl", oldHl || null, newHl || null);
-      showToast(newHl ? "已塗黃:「" + newHl + "」(影片上直接看效果)" : "已取消塗黃");
+      showToast(newHl ? "已塗黃：「" + newHl + "」（影片上直接看效果）" : "已取消塗黃");
     } else {
-      showToast(newHl ? "塗黃已恢復" : "塗黃已取消,抵銷了剛剛的標記");
+      showToast(newHl ? "塗黃已恢復" : "塗黃已取消，抵銷了剛剛的標記");
     }
     renderSubList(); markNotedSubs();
   }
@@ -699,7 +777,7 @@
             const before = s.text;
             if (s.orig === undefined) s.orig = s.text;  // 只記最初的原句
             s.text = v;
-            addSubChangeNote(s.start, "字幕改字:「" + before + "」→「" + v + "」");
+            addSubChangeNote(s.start, "字幕改字：「" + before + "」→「" + v + "」");
           }
           if (hlChanged && (newHl === undefined || v.includes(newHl))) {
             const oldHl = s.hl;
@@ -707,16 +785,16 @@
             // 加了又取消(或反過來)= 抵銷,不留兩筆
             if (!cancelOppositeNote("hl", oldHl || null, newHl || null)) {
               const desc = newHl
-                ? (oldHl ? "字幕塗黃改成:「" + newHl + "」" : "字幕塗黃:「" + newHl + "」(整句:" + v + ")")
-                : "字幕取消塗黃:「" + oldHl + "」";
+                ? (oldHl ? "字幕塗黃改成：「" + newHl + "」" : "字幕塗黃：「" + newHl + "」(整句：" + v + ")")
+                : "字幕取消塗黃：「" + oldHl + "」";
               addSubChangeNote(s.start, desc, "hl", oldHl || null, newHl || null);
             } else {
-              showToast(newHl ? "塗黃已恢復" : "塗黃已取消,抵銷了剛剛的標記");
+              showToast(newHl ? "塗黃已恢復" : "塗黃已取消，抵銷了剛剛的標記");
             }
           }
           saveSubEdits();
-          if (textChanged) showToast("已改字幕(已加進下面的註解)");
-          else if (s.hl) showToast("已標塗黃:「" + s.hl + "」(影片上直接看效果)");
+          if (textChanged) showToast("已改字幕（已加進下面的註解）");
+          else if (s.hl) showToast("已標塗黃：「" + s.hl + "」（影片上直接看效果）");
         }
       }
       renderSubList(); markNotedSubs();
@@ -740,7 +818,7 @@
         + ((s.orig !== undefined || s.seg) ? " edited" : "");
       el.dataset.i = i;
       el.innerHTML = '<span class="st">' + fmt(s.start) + '</span>'
-        + '<span class="stx"></span><span class="sdot" title="這句有註解(黃點 = 下面的註解列表有一則標在這句)">●</span>';
+        + '<span class="stx"></span><span class="sdot" title="這句有註解（黃點 = 下面的註解列表有一則標在這句）">●</span>';
       const stxEl = el.querySelector(".stx");
       if (s.hl && s.text.includes(s.hl)) {
         // 塗黃的詞在列表也亮黃,跟影片上一致
@@ -763,6 +841,7 @@
       el.addEventListener("click", () => {
         if (el.querySelector("input")) return;   // 編輯中不跳位
         if (video.src) { video.currentTime = s.start + 0.02; }
+        closeSeam();
         frozen = s.start + 0.02;   // 點字幕 = 把註解錨點設在這句
         refreshStamp(); refreshAddBtn();
       });
@@ -860,7 +939,7 @@
     playpause.textContent = "❚❚";
     // 一開始播就解除「點字幕」釘住的錨點 — 否則右邊選的句子會停在剛剛點的那句,
     // 影片卻繼續跑,之後打的註解會錨到早就過去的時間點(實測踩過)。
-    frozen = null;
+    if (!noteBox.value.trim()) frozen = null;   // 打到一半的字,時間點不跟著跑
     refreshStamp();
   });
   video.addEventListener("pause", () => { playpause.textContent = "▶"; });
@@ -881,7 +960,7 @@
 
   // ---- 區間選取(CapCut 式:拖一段 = 幾秒到幾秒)----
   const rangebar = $("rangebar"), rsel = $("rsel"), rplay = $("rplay");
-  const rangelabel = $("rangelabel"), rangecut = $("rangecut"), rangeclear = $("rangeclear");
+  const rangecut = $("rangecut"), rangeclear = $("rangeclear");
   let selIn = null, selOut = null, rdragging = false;
 
   function fmt1(sec) {   // 帶一位小數:0:12.4(剪接要準到 0.1 秒)
@@ -894,52 +973,75 @@
     const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
     return f * (video.duration || 0);
   }
+  function hasRange() { return selIn !== null && selOut !== null && Math.abs(selOut - selIn) >= 0.1; }
   function updateRangeUI() {
-    const dur = video.duration || 0;
-    const has = selIn !== null && selOut !== null && dur > 0 && Math.abs(selOut - selIn) >= 0.1;
+    const dur = video.duration || 0, has = hasRange() && dur > 0;
+    rsel.style.display = has ? "block" : "none";
     if (has) {
       const a = Math.min(selIn, selOut), b = Math.max(selIn, selOut);
-      rsel.style.display = "block";
       rsel.style.left = (a / dur * 100) + "%";
       rsel.style.width = ((b - a) / dur * 100) + "%";
-      rangelabel.textContent = fmt1(a) + " – " + fmt1(b) + "(" + (b - a).toFixed(1) + "s)";
-      rangecut.disabled = false; rangeclear.disabled = false;
-      $("rangebroll").disabled = false;
-    } else {
-      rsel.style.display = "none";
-      rangelabel.textContent = "";
-      rangecut.disabled = true; rangeclear.disabled = selIn === null;
-      $("rangebroll").disabled = true;
-      if (selIn !== null) rangelabel.textContent = "起點 " + fmt1(selIn) + " → 再按「到這裡」";
     }
+    rangecut.hidden = $("rangebroll").hidden = !has;
+    rangeclear.hidden = selIn === null;
+    refreshBar();
   }
-  function setRangeIn(t)  { selIn = t;  if (selOut !== null && selOut < selIn) selOut = null; updateRangeUI(); }
-  function setRangeOut(t) { if (selIn === null) selIn = Math.max(0, t - 1); selOut = t; updateRangeUI(); }
+  // 黃色標籤 + 輸入框提示:現在講的是哪一刀 / 哪一段 / 哪個時間點
+  function refreshBar() {
+    const m = seams[seamOn], n = m && seamNote(seamOn);
+    let label, ask;
+    if (m) {
+      label = "第 " + (seamOn + 1) + " 刀 " + fmt(m.t);
+      ask = (n && SEAM_ASK[n.op]) || "選一個，或直接打字說哪裡怪";
+    } else if (hasRange()) {
+      label = fmt1(Math.min(selIn, selOut)) + "–" + fmt1(Math.max(selIn, selOut));
+      ask = "或直接打字，說這段要怎麼改";
+    } else if (selIn !== null) {
+      label = fmt1(selIn) + " →"; ask = "播到這段的結尾，按「到這裡」";
+    } else {
+      label = fmt(frozen !== null ? frozen : (video.currentTime || 0));
+      ask = hasStrokes ? "圈好了，打字說要怎麼改，按 Enter" : "這裡要改什麼？直接打字，按 Enter";
+    }
+    if (stamp.textContent !== label) stamp.textContent = label;
+    if (noteBox.placeholder !== ask) noteBox.placeholder = ask;
+    if (m) addBtn.disabled = !n;   // 剪點選了／打了就記下;按鈕留著讓人安心,按了=這一刀講完
+  }
+  function setRangeIn(t)  { closeSeam(); selIn = t;  if (selOut !== null && selOut < selIn) selOut = null; updateRangeUI(); }
+  function setRangeOut(t) { closeSeam(); if (selIn === null) selIn = Math.max(0, t - 1); selOut = t; updateRangeUI(); }
   function clearRange()   { selIn = null; selOut = null; rdragging = false; updateRangeUI(); }
 
+  let rseek = false;
   rangebar.addEventListener("pointerdown", (e) => {
     if (!video.duration) return;
-    rdragging = true; selIn = barTime(e.clientX); selOut = null;
-    rangebar.setPointerCapture(e.pointerId);
+    try { rangebar.setPointerCapture(e.pointerId); } catch (err) {}
+    if (!e.shiftKey) {   // 一般點／拖：影片跳到那裡（跟剪映一樣）
+      closeSeam();
+      const t = barTime(e.clientX);
+      frozen = noteBox.value.trim() ? t : null;   // 字打到一半就跟著改到這個時間點
+      rseek = true; video.currentTime = t; refreshStamp(); return;
+    }
+    closeSeam();
+    rdragging = true; selIn = barTime(e.clientX); selOut = null;   // Shift＋拖：選一段
     updateRangeUI();
   });
   rangebar.addEventListener("pointermove", (e) => {
+    if (rseek) { const t = barTime(e.clientX); if (frozen !== null) frozen = t; video.currentTime = t; return; }
     if (!rdragging) return;
     selOut = barTime(e.clientX);
     video.currentTime = selOut;   // 邊拖邊看畫面,像剪輯軟體
     updateRangeUI();
   });
   ["pointerup", "pointercancel"].forEach((ev) =>
-    rangebar.addEventListener(ev, () => { rdragging = false; updateRangeUI(); }));
+    rangebar.addEventListener(ev, () => { if (rseek) { rseek = false; return; } rdragging = false; updateRangeUI(); }));
 
   $("rangein").addEventListener("click", () => setRangeIn(video.currentTime || 0));
   $("rangeout").addEventListener("click", () => setRangeOut(video.currentTime || 0));
   rangeclear.addEventListener("click", clearRange);
   function addRangeNote(rk, defaultText, toastLabel) {
-    if (selIn === null || selOut === null) return;
+    if (!hasRange()) return;
     pushUndo();
     const a = Math.min(selIn, selOut), b = Math.max(selIn, selOut);
-    let text = noteBox.value.trim() || defaultText;
+    const text = noteBox.value.trim() || defaultText;
     const note = { id: Date.now() + Math.random(), t: a, t2: b, text: text, rk: rk };
     const line = subLineFor(a);
     if (line) note.line = line.text;
@@ -951,7 +1053,147 @@
   }
   rangecut.addEventListener("click", () => addRangeNote("cut", "這段剪掉", "剪接"));
   $("rangebroll").addEventListener("click", () =>
-    addRangeNote("broll", "這段蓋 b-roll(有素材就用,沒有我再拍/跳過)", "b-roll"));
+    addRangeNote("broll", "這段蓋 b-roll（有素材就用，沒有我再拍/跳過）", "b-roll"));
+
+  // ---- AI 剪過的每一刀(編號):點了聽那一刀,選「剪太多」或「剪太少」,想講清楚就順手打一句 ----
+  // 秒數、調前面還是後面都交給 AI 判斷(Jake 2026-12-12)。停頓 AI 量得出來;
+  // 哪個字被切到/哪個字多餘 AI 只能猜,所以輸入框就放在旁邊,提示問的就是那個字。
+  const seamsEl = $("seams"), seambox = $("seambox");
+  let seams = [];      // [{t: 這支影片的秒數, a: 原始影片剪掉的起點, b: 終點}]
+  let seamOn = -1;
+  const SEAM_TEXT = { more: "剪太多（字被切到或接太趕）", less: "剪太少（還有停頓或多餘的字）" };
+  const SEAM_ASK = { more: "已記下。哪個字被切到？知道就打，不打也可以", less: "已記下。有多餘的字就打，只是停頓不用打" };
+  let seamStop = false;   // 點編號是「聽這一刀」:播過去 2.5 秒自己停下來等他選
+  let textUndo = false;   // 這次打字已經記過一次「上一步」
+  const seamNote = (k) => notes.find((n) => n.rk === "seam" && n.sk === k);
+  function drawSeams() {
+    const dur = video.duration || 0;
+    seamsEl.innerHTML = "";
+    if (dur) seams.forEach((m, k) => {
+      const el = document.createElement("div");
+      el.className = "seam" + (seamNote(k) ? " marked" : "") + (k === seamOn ? " on" : "");
+      el.style.left = (m.t / dur * 100) + "%";
+      const gap = Math.min(k ? m.t - seams[k - 1].t : 1e9, seams[k + 1] ? seams[k + 1].t - m.t : 1e9);
+      if (gap / dur * rangebar.clientWidth < 20) el.classList.add("tight");   // 太擠放不下數字,只放圓點
+      const num = document.createElement("b"); num.textContent = k + 1; el.appendChild(num);
+      el.title = "第 " + (k + 1) + " 刀 " + fmt(m.t) + "：點一下聽接得順不順";
+      el.addEventListener("pointerdown", (e) => e.stopPropagation());   // 不要變成拖時間軸
+      el.addEventListener("click", () => openSeam(k, true));
+      seamsEl.appendChild(el);
+    });
+    const m = seams[seamOn];
+    seambox.hidden = !m;
+    $("rangeg").hidden = !!m;
+    refreshBar();
+    if (!m) return;
+    const n = seamNote(seamOn);
+    $("seammore").classList.toggle("on", !!n && n.op === "more");
+    $("seamless").classList.toggle("on", !!n && n.op === "less");
+    if (document.activeElement !== noteBox) noteBox.value = (n && n.extra) || "";
+  }
+  function openSeam(k, play) {
+    if (seamOn < 0) flushDraft();   // 框裡打到一半的字先記下,不要弄丟
+    noteBox.blur(); textUndo = false;
+    seamOn = k; frozen = null;
+    selIn = selOut = null; updateRangeUI(); drawSeams();
+    if (play) { seamStop = true; video.currentTime = Math.max(0, seams[k].t - 2); video.play(); }
+  }
+  // 播到別的地方、點時間軸、點字幕 = 講完這一刀了,自己跳出(選的和打的早就記下)
+  function leaveSeamIfAway() {
+    const m = seams[seamOn]; if (!m || video.seeking) return;
+    const d = video.currentTime - m.t;
+    if (seamStop && d >= 2.5) { seamStop = false; video.pause(); return; }
+    if (Math.abs(d) > 4) closeSeam();
+  }
+  video.addEventListener("timeupdate", leaveSeamIfAway);
+  video.addEventListener("seeked", leaveSeamIfAway);
+  // op: "more" / "less" / "say"(沒按按鈕,只打字);extra: 使用者補的那句
+  function setSeamNote(op, extra) {
+    const m = seams[seamOn]; if (!m) return;
+    const old = seamNote(seamOn);
+    notes = notes.filter((n) => n !== old);
+    if (op !== "say" || extra) {
+      const note = { id: old ? old.id : Date.now() + Math.random(), t: m.t, rk: "seam", sk: seamOn, op: op, extra: extra,
+                     text: op === "say" ? extra : SEAM_TEXT[op] + (extra ? "：" + extra : "") };
+      const line = subLineFor(m.t);
+      if (line) note.line = line.text;
+      notes.push(note);
+      notes.sort((x, y) => x.t - y.t);
+    }
+    renderNotes();
+  }
+  function markSeam(op, typeNext) {
+    if (!seams[seamOn]) return;
+    const old = seamNote(seamOn), off = !!old && old.op === op;   // 再按一次同一個 = 取消(打的字留著)
+    pushUndo(); textUndo = false;
+    video.pause();
+    setSeamNote(off ? "say" : op, (old && old.extra) || "");
+    if (typeNext && !off) noteBox.focus();   // 用滑鼠按的,接著就能打字
+  }
+  function closeSeam() {
+    if (seamOn < 0) return;
+    noteBox.blur(); noteBox.value = "";
+    seamOn = -1; seamStop = false; frozen = null;
+    drawSeams(); refreshStamp(); refreshAddBtn();
+  }
+  $("seamplay").addEventListener("click", () => openSeam(seamOn, true));
+  $("seammore").addEventListener("click", () => markSeam("more", true));
+  $("seamless").addEventListener("click", () => markSeam("less", true));
+
+  // ---- 片段(像剪輯軟體):每段一塊,裡面鋪這支影片自己的畫面 ----
+  // 2026-12-12 Jake:聲音起伏「第一次看到有點嚇人」,改成畫面縮圖。
+  const clips = $("clips");
+  let film = null;       // {src, n, cols, w, h}:make_review_page.py 抽好的縮圖,拼成一張;沒有就只畫色塊
+  const filmImg = new Image();
+  filmImg.onload = () => drawClips();
+  function drawClips() {
+    const dur = video.duration || 0, w = rangebar.clientWidth, h = 56, dpr = window.devicePixelRatio || 1;
+    clips.width = Math.round(w * dpr); clips.height = h * dpr;
+    if (!dur || !w) return;
+    const g = clips.getContext("2d"); g.scale(dpr, dpr);
+    const cuts = [0, ...seams.map((m) => m.t), dur];
+    const ready = film && filmImg.complete && filmImg.naturalWidth;
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const x0 = cuts[i] / dur * w + (i ? 2 : 0), x1 = cuts[i + 1] / dur * w - (i + 2 < cuts.length ? 2 : 0);
+      if (x1 <= x0) continue;
+      g.save();
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x0, 0, x1 - x0, h, 5); else g.rect(x0, 0, x1 - x0, h);
+      g.clip();
+      g.fillStyle = "#222c3f"; g.fillRect(x0, 0, x1 - x0, h);
+      if (ready) {
+        const tw = film.w / film.h * h;
+        for (let x = x0; x < x1; x += tw) {   // 每段從自己的第一格畫面開始鋪
+          const t = Math.min(x + tw / 2, x1) / w * dur;
+          const k = Math.min(film.n - 1, Math.floor(t / dur * film.n));
+          g.drawImage(filmImg, (k % film.cols) * film.w, Math.floor(k / film.cols) * film.h, film.w, film.h, x, 0, tw, h);
+        }
+        g.fillStyle = "rgba(15,19,27,.25)"; g.fillRect(x0, 0, x1 - x0, h);   // 壓暗一點,編號和黃線才看得清楚
+      }
+      g.restore();
+    }
+  }
+  video.addEventListener("loadedmetadata", drawClips);
+  window.addEventListener("resize", () => { drawClips(); drawSeams(); });
+  video.addEventListener("loadedmetadata", drawSeams);
+
+  // ---- 秒數尺 ----
+  const ruler = $("ruler");
+  function drawRuler() {
+    const dur = video.duration || 0;
+    ruler.innerHTML = "";
+    if (!dur) return;
+    const pps = rangebar.clientWidth / dur;               // 每秒幾 px
+    const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((x) => x * pps >= 56) || 300;
+    for (let t = 0; t < dur; t += step) {
+      const sp = document.createElement("span");
+      sp.style.left = (t / dur * 100) + "%";
+      sp.textContent = step < 1 ? fmt1(t) : fmt(t);
+      ruler.appendChild(sp);
+    }
+  }
+  video.addEventListener("loadedmetadata", drawRuler);
+  window.addEventListener("resize", drawRuler);
 
   // ---- 字幕即時預覽(疊在影片上)----
   const capOverlay = $("capoverlay"), capLine = $("capline");
@@ -983,12 +1225,22 @@
     if (!s) { capLine.innerHTML = ""; return; }
     const inner = document.createElement("span");
     inner.className = "inner";
+    // 新版 gen_captions 會把這支片的樣式 CSS 一起帶來:照它畫,跟成品同一套(px 照畫面大小縮)
+    const css = ((window.__審片AUTO || {}).capStyle || {}).css;
+    const fitCss = (t) => t.replace(/(-?[\d.]+)px/g, (m, n) => n * capOverlay.clientWidth / window.__審片AUTO.capStyle.video_w + "px");
+    if (css) { inner.className = ""; inner.style.cssText = fitCss(css.inner); }
     if (s.hl && s.text.includes(s.hl)) {
       const i = s.text.indexOf(s.hl);
       inner.appendChild(document.createTextNode(s.text.slice(0, i)));
       const kw = document.createElement("span");
       kw.className = "kwol"; kw.textContent = s.hl;
-      if (s.hl_color) kw.style.color = s.hl_color;   // 指定顏色蓋掉樣式預設的黃
+      const cs = (window.__審片AUTO || {}).capStyle || {};   // 重點色、放大倍數跟成品一樣
+      const hc = s.hl_color || (["neon", "gradient"].includes(cs.style) ? "" : cs.hl_color);
+      if (css) { kw.className = ""; kw.style.cssText = fitCss(css.kw); if (s.hl_color) kw.style.color = s.hl_color; }
+      else {
+        if (hc) kw.style.color = hc;   // 指定顏色蓋掉樣式預設的黃
+        if (cs.style && cs.style !== "emphasis") kw.style.fontSize = "1.2em";
+      }
       inner.appendChild(kw);
       inner.appendChild(document.createTextNode(s.text.slice(i + s.hl.length)));
     } else {
@@ -1088,33 +1340,51 @@
   // 影片載不進來時要說人話 — 空白畫面會讓新手以為是自己弄壞了(Safari 擋 ../ 實測回報)
   video.addEventListener("error", () => {
     if (!video.getAttribute("src")) return;
-    showToast("影片載不進來 — 不是你弄壞了,請跟 AI 說一聲「審片頁影片打不開」,它會重新整理審片區");
+    showToast("影片載不進來 — 不是你弄壞了，請跟 AI 說一聲「審片頁影片打不開」，它會重新整理審片區");
   });
   window.addEventListener("resize", () => { fitPen(); fitCap(); });
 
   function refreshStamp() {
     const t = frozen !== null ? frozen : (video.currentTime || 0);
-    stamp.textContent = fmt(t);
     updateActiveSub();
-    const line = subLineFor(t);
-    if (line) {
-      anchorline.style.display = "inline-block";
-      anchorline.textContent = "「" + line.text + "」";
-      $("stamphint").style.display = "none";
-    } else {
-      anchorline.style.display = "none";
-    }
+    refreshBar();
   }
 
   // ---- 打註解 ----
   noteBox.addEventListener("focus", () => {
-    if (frozen === null) frozen = video.currentTime || 0;
+    if (seamOn < 0 && frozen === null) frozen = video.currentTime || 0;
     refreshStamp();
   });
-  noteBox.addEventListener("input", refreshAddBtn);
+  noteBox.addEventListener("blur", () => {
+    textUndo = false;
+    if (seamOn < 0 && !noteBox.value.trim() && !hasStrokes) { frozen = null; refreshStamp(); }
+  });
+  noteBox.addEventListener("input", () => {
+    if (!video.paused) video.pause();   // 開始打字就停在這裡
+    if (seamOn >= 0) {                   // 剪點:邊打邊記
+      if (!textUndo) { pushUndo(); textUndo = true; }
+      const n = seamNote(seamOn);
+      setSeamNote(n ? n.op : "say", noteBox.value.trim());
+      return;
+    }
+    if (frozen === null) { frozen = video.currentTime || 0; refreshStamp(); }
+    refreshAddBtn();
+  });
+  // 送出框裡的字:選了一段就記在那一段,不然記在那個時間點
+  function submitNote() {
+    if (seamOn >= 0) {
+      const k = seamOn, has = !!seamNote(k);
+      closeSeam();
+      if (has) showToast("已加註解：第 " + (k + 1) + " 刀");
+    } else if (hasRange() && noteBox.value.trim()) addRangeNote("say", "", "");
+    else addNote();
+  }
+  function flushDraft() { if (noteBox.value.trim()) submitNote(); }
   function refreshAddBtn() {
     // 有畫記也算可送(可以只畫不打字)
     addBtn.disabled = !video.src || (noteBox.value.trim() === "" && !hasStrokes);
+    copyBtn.disabled = notes.length === 0 && addBtn.disabled;
+    refreshBar();
   }
 
   function addNote() {
@@ -1128,7 +1398,7 @@
       imgFailed = (img === null);
     }
     pushUndo();
-    if (!text) text = imgFailed ? "(有畫記但存不成圖,請用文字描述位置)" : "(見畫記)";
+    if (!text) text = imgFailed ? "（有畫記但存不成圖，請用文字描述位置）" : "（見畫記）";
     const t = frozen !== null ? frozen : (video.currentTime || 0);
     const note = { id: Date.now() + Math.random(), t: t, text: text };
     const line = subLineFor(t);
@@ -1143,16 +1413,22 @@
     refreshAddBtn();
     renderNotes();
     if (imgFailed) {
-      showToast("已加註解 @ " + fmt(t) + " — 但這個瀏覽器不讓我把畫記存成圖,請用文字說位置");
+      showToast("已加註解 @ " + fmt(t) + " — 但這個瀏覽器不讓我把畫記存成圖，請用文字說位置");
     } else {
-      showToast("已加註解 @ " + fmt(t) + (note.img ? "(含畫記)" : ""));
+      showToast("已加註解 @ " + fmt(t) + (note.img ? "（含畫記）" : ""));
     }
   }
-  addBtn.addEventListener("click", addNote);
+  addBtn.addEventListener("click", submitNote);
   noteBox.addEventListener("keydown", (e) => {
     // 注音/IME 組字中的 Enter 是「選字」,不是送出 — 一定要放行
     if (e.isComposing || e.keyCode === 229) return;
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addNote(); }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation(); submitNote();
+    } else if (!noteBox.value && (e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault();   // 還沒打字,空白鍵和左右鍵照樣控制影片
+      if (e.key === " ") togglePlay(); else if (!e.repeat) step(e.key === "ArrowLeft" ? -1 : 1);
+    }
   });
 
   // ---- 鍵盤:空白鍵播放 + 快速鍵 P/C/I/O ----
@@ -1175,6 +1451,16 @@
     switch (e.code) {
       case "Space":
         e.preventDefault(); togglePlay(); break;
+      case "Digit1": case "Numpad1":
+        if (seams[seamOn]) { e.preventDefault(); markSeam("more"); } break;
+      case "Digit2": case "Numpad2":
+        if (seams[seamOn]) { e.preventDefault(); markSeam("less"); } break;
+      case "KeyR":
+        if (seams[seamOn]) { e.preventDefault(); openSeam(seamOn, true); } break;
+      case "Enter":
+        if (e.target.tagName !== "BUTTON") { e.preventDefault(); noteBox.focus(); } break;
+      case "Escape":
+        if (!$("helpbox").hidden) $("helpbtn").click(); break;
       case "KeyP":
         e.preventDefault(); $("penToggle").click(); break;
       case "KeyC":
@@ -1208,17 +1494,20 @@
   function renderNotes() {
     save();
     markNotedSubs();
-    countEl.textContent = notes.length + " 則註解";
-    copyBtn.disabled = notes.length === 0;
+    drawSeams();
+    const shown = notes;
+    countEl.textContent = shown.length + " 則註解";
+    copyBtn.disabled = shown.length === 0 && addBtn.disabled;
     dlimg.style.display = notes.some((n) => n.img) ? "inline-block" : "none";
     notesEl.querySelectorAll(".note").forEach((n) => n.remove());
-    emptyNotes.style.display = notes.length ? "none" : "block";
-    notes.forEach((n) => {
+    emptyNotes.style.display = shown.length ? "none" : "block";
+    shown.forEach((n) => {
       const el = document.createElement("div");
       el.className = "note";
       el.addEventListener("click", (e) => {
         if (e.target.classList.contains("del")) return;
         if (video.src) { video.currentTime = n.t; }
+        if (n.rk === "seam" && seams[n.sk]) openSeam(n.sk, true);
       });
       const top = document.createElement("div");
       top.className = "nt";
@@ -1230,8 +1519,10 @@
       } else if (n.kind === "sub") {
         tm.textContent = "字 " + fmt(n.t);
         tm.style.color = "#7fd8a2";   // 字幕類註解:綠色,跟列表裡動過的句子同色
+      } else if (n.rk === "seam") {
+        tm.textContent = "第 " + (n.sk + 1) + " 刀 " + fmt(n.t);
       } else if (n.t2 !== undefined) {
-        tm.textContent = (n.rk === "broll" ? "▣ " : "✂ ") + fmt1(n.t) + "–" + fmt1(n.t2);
+        tm.textContent = ({ broll: "▣ ", cut: "✂ " }[n.rk] || "") + fmt1(n.t) + "–" + fmt1(n.t2);
         if (n.rk === "broll") tm.style.color = "#9fe0b5";
       } else {
         tm.textContent = fmt(n.t);
@@ -1240,7 +1531,8 @@
       del.className = "del"; del.textContent = "×"; del.title = "刪除";
       del.addEventListener("click", () => {
         pushUndo();
-        notes = notes.filter((x) => x.id !== n.id); renderNotes();
+        notes = notes.filter((x) => x.id !== n.id);
+        renderNotes();
       });
       top.appendChild(tm); top.appendChild(del);
       if (n.line) {
@@ -1270,7 +1562,8 @@
       localStorage.setItem(storageKey, JSON.stringify(
         notes.map((n) => ({ id: n.id, t: n.t, t2: n.t2, text: n.text, line: n.line,
                             kind: n.kind, op: n.op, from: n.from, to: n.to, rk: n.rk,
-                            fxCat: n.fxCat, fxName: n.fxName, fxGlobal: n.fxGlobal, fxPv: n.fxPv }))));
+                            fxCat: n.fxCat, fxName: n.fxName, fxGlobal: n.fxGlobal, fxPv: n.fxPv,
+                            sk: n.sk, extra: n.extra }))));
     } catch (e) {}
   }
 
@@ -1292,24 +1585,29 @@
   function buildExport() {
     const lines = [];
     lines.push("影片審片註解");
-    lines.push("影片檔:" + (fileName || "(未命名)"));
-    lines.push("共 " + notes.length + " 則,依時間排序");
+    lines.push("影片檔：" + (fileName || "（未命名）"));
+    const shown = notes;
+    lines.push("共 " + shown.length + " 則，依時間排序");
     lines.push("");
-    notes.forEach((n) => {
+    shown.forEach((n) => {
       let line;
-      if (n.rk === "fx") {
+      if (n.rk === "seam") {
+        const m = seams[n.sk];
+        line = "[第 " + (n.sk + 1) + " 刀 " + fmt1(n.t) + (m ? "｜原始影片 " + m.a.toFixed(2) + "→" + m.b.toFixed(2) : "") + "] " + n.text;
+        if (n.line) line += "(接在「" + n.line + "」附近)";
+      } else if (n.rk === "fx") {
         // 特效選單挑的:【整支】套整支;有時間點的放那個時間點(有「」以那句為準)
         if (n.fxGlobal) line = "【整支】" + n.fxCat + ":" + n.fxName;
         else {
           line = "[" + n.fxCat + " " + fmt(n.t) + "] " + n.fxName;
-          if (n.line) line += "(這句:「" + n.line + "」)";
+          if (n.line) line += "(這句：「" + n.line + "」)";
         }
       } else if (n.kind === "sub") {
         // 字幕改字/斷句/併句:描述本身就完整,AI 照做並用逐字稿校準時間
         line = "[" + fmt(n.t) + "] " + n.text;
       } else if (n.t2 !== undefined) {
         // 區間註解:精準到 0.1 秒的「幾秒到幾秒」(剪掉 或 加b-roll)
-        const tag = n.rk === "broll" ? "加b-roll " : "剪掉 ";
+        const tag = ({ broll: "加b-roll ", cut: "剪掉 " })[n.rk] || "這段 ";
         line = "[" + tag + fmt1(n.t) + "–" + fmt1(n.t2) + "] " + n.text;
         if (n.line) line += "(這段開頭在「" + n.line + "」附近)";
       } else if (n.line) {
@@ -1319,37 +1617,42 @@
         line = "[" + fmt(n.t) + "] " + n.text;
       }
       if (n.img) line += n.imgPenOnly
-        ? "(附畫記圖 " + imgName(n.t) + " — 圖上只有紅筆沒有底圖,底圖請用 ffmpeg 抽 " + fmt(n.t) + " 的影格疊起來看,紅筆是位置)"
-        : "(附畫記圖 " + imgName(n.t) + ",紅筆是位置)";
+        ? "(附畫記圖 " + imgName(n.t) + " — 圖上只有紅筆沒有底圖，底圖請用 ffmpeg 抽 " + fmt(n.t) + " 的影格疊起來看，紅筆是位置)"
+        : "(附畫記圖 " + imgName(n.t) + "，紅筆是位置)";
       lines.push(line);
     });
     lines.push("");
-    lines.push("(以上每一則,請在對應的字幕句/時間點修改。有「」的以那句字幕為準;");
-    lines.push(" [剪掉 a–b] 的是這支預覽片的秒數,用 EDL 對回原始影片再剪;");
-    lines.push(" 「字幕改字/斷句/併句/塗黃」的照描述改 captions.json(塗黃 = 設 hl 欄位),時間用逐字稿重算。)");
+    lines.push("(以上每一則，請在對應的字幕句/時間點修改。有「」的以那句字幕為準;");
+    lines.push(" [剪掉 a–b]、[加b-roll a–b]、[這段 a–b] 是這支預覽片的秒數，用 EDL 對回原始影片再改;");
+    if (notes.some((n) => n.rk === "seam")) {
+      lines.push(" [第 N 刀] 是 AI 剪過的接點，「原始影片 a→b」是剪掉的那段。剪太多＝把剪掉的還回來一點，剪太少＝再剪掉一點；");
+      lines.push(" 前面還是後面、調多少，看逐字稿和聲音自己判斷，判斷不出來就先調最可能的那邊並跟我說。沒提到的刀不要動。");
+    }
+    lines.push(" 「字幕改字/斷句/併句/塗黃」的照描述改 captions.json（塗黃 = 設 hl 欄位），時間用逐字稿重算。)");
     if (notes.some((n) => n.rk === "fx")) {
-      lines.push("(特效選單【整支】:字幕樣式→gen_captions --style;色調→grade.py preset。這是整支套用的長相。)");
+      lines.push("（特效選單【整支】:字幕樣式→gen_captions --style;色調→grade.py preset。這是整支套用的長相。）");
     }
     if (notes.some((n) => n.img)) {
-      lines.push("(有『附畫記圖』的:圖已自動存到我的「下載」資料夾,請直接去那裡讀,不用我上傳。)");
+      lines.push("（有『附畫記圖』的：圖已自動存到我的「下載」資料夾，請直接去那裡讀，不用我上傳。）");
     }
     return lines.join("\n");
   }
   copyBtn.addEventListener("click", async () => {
+    if (seamOn < 0) flushDraft();   // 忘了按 Enter 的那句也要帶走
     const text = buildExport();
     // 有畫記圖就順手自動存到「下載」— 使用者不用再多按一次「下載畫記圖」。
     const nImgs = downloadDrawn();
     try {
       await navigator.clipboard.writeText(text);
-      showToast("已複製 " + notes.length + " 則,貼回 Claude 就好" +
-        (nImgs ? "。畫記圖已自動存到「下載」(瀏覽器若問「要下載多個檔案嗎」按允許)" : ""));
+      showToast("已複製 " + notes.length + " 則，貼回 Claude 就好" +
+        (nImgs ? "。畫記圖已自動存到「下載」（瀏覽器若問「要下載多個檔案嗎」按允許）" : ""));
     } catch (e) {
       // clipboard 被擋 → 退而求其次:下載成 txt
       const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "審片註解.txt"; a.click();
-      showToast("剪貼簿被擋,已改成下載 審片註解.txt");
+      showToast("剪貼簿被擋，已改成下載 審片註解.txt");
     }
   });
 
@@ -1360,7 +1663,7 @@
     { cat: "字幕樣式", global: true, kind: "cap", hint: "整支字幕的長相。挑了直接在影片上看。", items: [
       { label: "經典款", pv: "classic" }, { label: "乾淨無框", pv: "clean" }, { label: "描邊 TikTok", pv: "outline" },
       { label: "霓虹", pv: "neon" }, { label: "漸層", pv: "gradient" }, { label: "重點放大", pv: "emphasis" }] },
-    { cat: "色調", global: true, kind: "tone", hint: "整支影片的色調。挑了直接在影片上看(預覽近似,成品用 grade.py 精算)。", items: [
+    { cat: "色調", global: true, kind: "tone", hint: "整支影片的色調。挑了直接在影片上看（預覽近似，成品用 grade.py 精算）。", items: [
       { label: "暖色 親和", pv: "warm" }, { label: "冷色 專業", pv: "cool" }, { label: "明亮乾淨", pv: "bright" },
       { label: "低飽和高級", pv: "mutedc" }, { label: "電影感", pv: "cine" }] },
   ];
@@ -1384,7 +1687,7 @@
     FX_CATALOG.forEach((g) => {
       const gd = document.createElement("div"); gd.className = "fxgroup";
       const h = document.createElement("div"); h.className = "fxgh";
-      h.innerHTML = "<b>" + g.cat + (g.global ? "(整支)" : "(放這裡)") + "</b> " + g.hint;
+      h.innerHTML = "<b>" + g.cat + (g.global ? "（整支）" : "（放這裡）") + "</b> " + g.hint;
       gd.appendChild(h);
       const row = document.createElement("div"); row.className = "fxrow";
       g.items.forEach((it) => {
@@ -1414,12 +1717,12 @@
     notes = notes.filter((n) => !(n.rk === "fx" && n.fxGlobal && n.fxCat === g.cat));
     if (off) {
       applyFxLive(g.cat, null);
-      showToast(g.cat + "已取消,回到原始");
+      showToast(g.cat + "已取消，回到原始");
     } else {
       notes.push({ id: Date.now() + Math.random(), t: 0, rk: "fx", fxGlobal: true,
                    fxCat: g.cat, fxName: it.label, fxPv: it.pv, text: g.cat + ":" + it.label });
       applyFxLive(g.cat, it.pv);
-      showToast("整支" + g.cat + "設為「" + it.label + "」,播影片看看(再點一次取消)");
+      showToast("整支" + g.cat + "設為「" + it.label + "」，播影片看看（再點一次取消）");
     }
     notes.sort((a, b) => a.t - b.t);
     renderNotes(); updateFxActive();
@@ -1468,7 +1771,7 @@
       if (cs.weight) capLine.style.fontWeight = cs.weight;
       if (cs.style && cs.style !== "classic") capOverlay.classList.add("st-" + cs.style);
     } else if (A.subs && !A.burnedIn) {
-      setTimeout(() => showToast("提醒:這頁的字幕樣式是通用預覽,成品的字型/大小以 render 出來的為準"), 800);
+      setTimeout(() => showToast("提醒：這頁的字幕樣式是通用預覽，成品的字型/大小以 render 出來的為準"), 800);
     }
     fileName = A.video;
     keyNs = A.project ? A.project + "/" : "";
@@ -1505,10 +1808,22 @@
       showSubs();
       try { if (subsKey() && subs.length) localStorage.setItem(subsKey(), JSON.stringify(subs)); } catch (e) {}
     }
+    if (Array.isArray(A.seams)) seams = A.seams;
+    if (A.film && A.film.src) { film = A.film; filmImg.src = film.src; }
     renderNotes();
     showToast("已自動載入 " + A.video + (subs.length ? "(字幕 " + subs.length + " 句)" : "")
-              + (freshRound ? " · 新的一版,已清掉上一輪的註解" : ""));
+              + (freshRound ? " · 新的一版，已清掉上一輪的註解" : ""));
   })();
+
+  // 「?」說明
+  if (window.__審片AUTO) document.body.classList.add("auto");
+  $("helpbtn").addEventListener("click", () => {
+    const box = $("helpbox"); box.hidden = !box.hidden;
+    $("helpbtn").classList.toggle("on", !box.hidden);
+  });
+  document.addEventListener("pointerdown", (e) => {   // 點旁邊就收起來
+    if (!$("helpbox").hidden && !$("helpbox").contains(e.target) && e.target !== $("helpbtn")) $("helpbtn").click();
+  });
 
   refreshStamp();
 })();

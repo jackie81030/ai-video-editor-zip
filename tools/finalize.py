@@ -37,6 +37,9 @@ def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     video, bgm, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "freecut/helpers"))
+    from ship_check import gate
+    gate(out, video)  # 輸出「成品*.mp4」之前：必做步驟少一樣就停
     vol = float(sys.argv[4]) if len(sys.argv) > 4 else 0.18
     dur = probe_duration(video)
     fade_out = max(0.0, dur - 1.6)

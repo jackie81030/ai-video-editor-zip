@@ -28,9 +28,12 @@ Can also be imported by render.py: `get_preset(name)` and `auto_grade_for_clip(p
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -68,6 +71,14 @@ PRESETS: dict[str, str] = {
         "curves=master='0/0 0.25/0.22 0.75/0.78 1/1'"
     ),
 
+    # 電影感(青橘):暗部偏青、膚色保暖、整體壓暗一點。風格室的「電影感」用這個(2026-12-12)。
+    # 舊的 cinematic 是整片偏黃,教練 看不出電影感;留著給舊專案用。
+    "film": (
+        "eq=contrast=1.08:brightness=-0.03:saturation=0.9,"
+        "curves=r='0/0 0.25/0.17 0.5/0.5 0.75/0.82 1/0.98':g='0/0.01 0.25/0.24 0.75/0.76 1/0.97':"
+        "b='0/0.07 0.25/0.28 0.5/0.49 0.75/0.71 1/0.95'"
+    ),
+
     # Flat — no grade. Useful as a sentinel for "skip grading this source".
     "none": "",
 }
@@ -80,18 +91,88 @@ PRESET_INFO: dict[str, str] = {
     "cool":          "冷色 — 偏藍、乾淨、專業。適合:商業、專業、冷靜主題。",
     "clean":         "明亮乾淨 — 更亮更有勁,短影音最常見。適合:想要清爽有精神。",
     "muted":         "低飽和高級感 — 降飽和、霧面、克制。適合:質感、精品、沉穩主題。",
-    "cinematic":     "電影感 — 高對比、冷暖分離、壓黑,有故事感。適合:故事、轉變、戲劇化。",
+    "film":          "電影感 — 暗部偏青、膚色保暖、壓暗一點。適合:品牌故事、見證、轉變。",
+    "cinematic":     "暖調電影感(舊款)— 高對比、壓黑、整片偏黃。",
     "neutral_punch": "自然微調 — 幾乎看不出來,只是乾淨一點。適合:不想有明顯風格時。",
 }
 
 
+# ---- LUT(.cube)----
+# 使用者自己的 LUT 放在工具包的「我的LUT/」(不進 git、不跟工具包一起發出去)。
+# 色調寫法:lut:清透(全套) 或 lut:清透@70(套七成,跟原色混)。檔名就是名字。
+LUT_DIRS = [Path(__file__).resolve().parents[3] / "我的LUT", Path(__file__).resolve().parent.parent / "templates" / "luts"]
+
+
+def list_luts() -> list[str]:
+    """找得到的 LUT 名字(檔名去掉 .cube),照檔名排。"""
+    return sorted({f.stem for d in LUT_DIRS if d.is_dir() for f in d.glob("*.cube") if not f.name.startswith(".")})
+
+
+def lut_filter(spec: str) -> str:
+    """「清透@70」→ ffmpeg 的 lut3d 濾鏡。
+    先讀過一遍再寫一份乾淨的到暫存資料夾:有些檔案少了 LUT_3D_SIZE 那行,ffmpeg 會說 3D LUT is empty
+    (2026-12-12 實際遇到 30 個壞 5 個);順便把「套幾成」算進去,暫存檔名只有英數,中文路徑不會出事。"""
+    name, _, pct = spec.partition("@")
+    strength = min(1.0, max(0.0, float(pct) / 100)) if pct else 1.0
+    src = next((d / f"{name}.cube" for d in LUT_DIRS if (d / f"{name}.cube").is_file()), None)
+    if src is None:
+        raise KeyError(f"找不到 LUT「{name}」。把 {name}.cube 放進 {LUT_DIRS[0]}(現在有:{'、'.join(list_luts()) or '沒有'})")
+    raw = src.read_bytes()
+    size, lo, hi, rows = 0, [0.0] * 3, [1.0] * 3, []
+    for line in raw.decode("utf-8", "replace").splitlines():
+        w = line.split()
+        if not w or w[0].startswith("#"):
+            continue
+        if w[0] == "LUT_1D_SIZE":
+            raise ValueError(f"{src.name} 是 1D LUT,這裡只吃 3D 的")
+        try:
+            if w[0] == "LUT_3D_SIZE":
+                size = int(w[1])
+            elif w[0] == "DOMAIN_MIN":
+                lo = [float(x) for x in w[1:4]]
+            elif w[0] == "DOMAIN_MAX":
+                hi = [float(x) for x in w[1:4]]
+            elif len(w) == 3:
+                rows.append([float(x) for x in w])
+        except ValueError:
+            continue
+    size = size or round(len(rows) ** (1 / 3))
+    if size < 2 or len(rows) != size ** 3:
+        raise ValueError(f"{src.name} 壞了:應該有 {size ** 3} 行顏色,實際 {len(rows)} 行")
+    out = Path(tempfile.gettempdir()) / f"kitlut-{hashlib.sha1(raw + repr(strength).encode()).hexdigest()[:16]}.cube"
+    if not out.exists():
+        body = []
+        for i, row in enumerate(rows):
+            grid = (i % size, i // size % size, i // size // size)   # .cube 的順序:紅最快
+            own = [lo[k] + (hi[k] - lo[k]) * grid[k] / (size - 1) for k in range(3)]
+            body.append(" ".join(f"{own[k] + (row[k] - own[k]) * strength:.6f}" for k in range(3)))
+        dom = "".join(f"{n} {' '.join(map(str, v))}\n" for n, v in (("DOMAIN_MIN", lo), ("DOMAIN_MAX", hi)))
+        part = out.with_name(f"{out.stem}-{id(body)}.part")
+        part.write_text(f"LUT_3D_SIZE {size}\n{dom}" + "\n".join(body) + "\n", encoding="ascii")
+        part.replace(out)
+    # 濾鏡字串裡冒號是分隔符號(Windows 的 C:)要跳脫
+    return "lut3d=file='" + out.as_posix().replace(":", "\\:") + "'"
+
+
+def soften(filter_string: str, pct: str) -> str:
+    """濾鏡只套幾成:分一份出來套,再跟原色混。pct 空白 = 全套。"""
+    a = min(1.0, max(0.0, float(pct) / 100)) if pct else 1.0
+    if a == 1 or not filter_string:
+        return filter_string
+    return (f"split[raw][tint];[tint]{filter_string},format=yuv444p[tinted];[raw]format=yuv444p[plain];"
+            f"[tinted][plain]blend=all_mode=normal:all_opacity={a:g}") if a else ""
+
+
 def get_preset(name: str) -> str:
-    """Return the ffmpeg filter string for a preset name. Empty string for 'none'."""
+    """Return the ffmpeg filter string for a preset name. Empty string for 'none'. `film@60` = 套六成. `lut:名字` = 我的LUT/名字.cube."""
+    if name.startswith("lut:"):
+        return lut_filter(name[4:])
+    name, _, pct = name.partition("@")
     if name not in PRESETS:
         raise KeyError(
             f"unknown preset '{name}'. Available: {', '.join(sorted(PRESETS))}"
         )
-    return PRESETS[name]
+    return soften(PRESETS[name], pct)
 
 
 # -------- Auto grade (data-driven, per-clip) --------------------------------
@@ -317,8 +398,7 @@ def main() -> None:
         "--preset",
         type=str,
         default=None,
-        choices=list(PRESETS.keys()),
-        help="Grade preset. Omit for auto mode (default).",
+        help="Grade preset(--list-presets 看有哪些;film@60 = 套六成). Omit for auto mode (default).",
     )
     ap.add_argument(
         "--filter",
@@ -375,7 +455,10 @@ def main() -> None:
     if args.filter is not None:
         filter_string = args.filter
     elif args.preset is not None:
-        filter_string = get_preset(args.preset)
+        try:
+            filter_string = get_preset(args.preset)
+        except (KeyError, ValueError) as e:
+            sys.exit(str(e))
     else:
         # Auto mode (default)
         filter_string, _ = auto_grade_for_clip(args.input, verbose=True)

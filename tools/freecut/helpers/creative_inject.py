@@ -21,8 +21,12 @@ JS 裡直接用 D0、D1(自動在最前面宣告成 const)。
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ship_check import NOTES, project_of, scene_table_gap, started_before_gate, user_skips
 
 SLOT_CSS = "      /* ==== CREATIVE LAYER styles: add your title-card / sprite / b-roll / callout CSS here ==== */"
 SLOT_HTML = "      <!-- subtitles -->"
@@ -43,8 +47,20 @@ def _undeclared(js: str, consts: dict) -> list[str]:
     return sorted(n for n in used - declared - JS_BUILTIN if len(n) > 1)
 
 
+def _scene_table_gap(out_path: str) -> str | None:
+    """特效開始前就擋:專案裡沒有場景表不給畫(規則在 ship_check.py)。不在專案裡的檔 = 不擋。"""
+    proj = project_of(out_path)
+    if proj is None or started_before_gate(proj) or "場景表" in user_skips(proj):
+        return None
+    n = proj / "工作檔" / NOTES
+    return scene_table_gap(n.read_text(encoding="utf-8-sig")) if n.is_file() else f"沒有 {n}"
+
+
 def write_index(base_path: str, out_path: str, *, css: str = "", html: str = "", js: str = "",
                 consts: dict | None = None, root_duration: float | None = None) -> str:
+    gap = _scene_table_gap(out_path)
+    if gap:
+        sys.exit(f"✗ 先排場景表再畫特效:{gap}\n  → 照 SKILL 3.5 的格式補進專案筆記.md,再重跑(滿版要幾格、用什麼風格,看這支影片決定,這裡不管)")
     consts = consts or {}
     missing = _undeclared(js, consts)
     if missing:

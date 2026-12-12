@@ -31,8 +31,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # Windows 內建 python 不會自動把本資料夾放進 import 路徑
 try:
-    from grade import get_preset, auto_grade_for_clip  # same directory
+    from grade import get_preset, auto_grade_for_clip, soften  # same directory
 except Exception:
+    def soften(filter_string: str, pct: str) -> str:
+        return filter_string
+
     def get_preset(name: str) -> str:
         return ""
 
@@ -74,10 +77,12 @@ def resolve_grade_filter(grade_field: str | None) -> str:
     """
     if not grade_field:
         return ""
-    if grade_field == "auto":
+    if grade_field.partition("@")[0] == "auto":   # auto / auto@60(套六成)
         return "__AUTO__"
+    if grade_field.startswith("lut:"):   # lut:清透 / lut:清透@70 → 我的LUT/清透.cube
+        return get_preset(grade_field)
     # Preset names are short identifiers, filter strings contain '=' or ','.
-    if re.fullmatch(r"[a-zA-Z0-9_\-]+", grade_field):
+    if re.fullmatch(r"[a-zA-Z0-9_\-]+(@\d+)?", grade_field):
         try:
             return get_preset(grade_field)
         except KeyError:
@@ -352,6 +357,7 @@ def extract_all_segments(
 
         if is_auto:
             seg_filter, _stats = auto_grade_for_clip(src_path, start=start, duration=duration, verbose=False)
+            seg_filter = soften(seg_filter, edl["grade"].partition("@")[2])
         else:
             seg_filter = resolved
 

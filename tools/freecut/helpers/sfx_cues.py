@@ -248,6 +248,9 @@ def main() -> int:
         print(f"共 {len(cues)} 個音效點")
         return 0
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # Windows 內建 python 不會自動把本資料夾放進 import 路徑
+    from ship_check import gate
+    gate(a.out, a.render)          # 輸出「成品*.mp4」之前:必做步驟少一樣就停
     if not shutil.which("ffmpeg"):
         sys.exit("找不到 ffmpeg(先 source tools/env.sh)")
     for w in check(cues):

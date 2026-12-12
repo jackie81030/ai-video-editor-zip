@@ -15,6 +15,7 @@ output timestamp so the agent can look before showing the human anything.
 Usage:
     python helpers/verify_cut.py <preview.mp4> <source_transcript.json> <edl.json>
     python helpers/verify_cut.py <preview.mp4> <source_transcript.json> <edl.json> --fixes fixes.json
+    python helpers/verify_cut.py <preview.mp4> <transcripts/> <edl.json>     # 好幾支素材混剪:給資料夾
 
 Exit code 0 = clean (no structural mismatch), 1 = mismatches found (see report).
 """
@@ -32,6 +33,7 @@ from pathlib import Path
 # reuse the shared whisper path + audio extraction
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # Windows 內建 python 不會自動把本資料夾放進 import 路徑
 from transcribe import extract_audio, transcribe_whisper
+from ship_check import save_cut_result
 
 # keep letters/digits/CJK; drop spaces + punctuation so Whisper's punctuation
 # noise doesn't create fake diffs.
@@ -59,17 +61,41 @@ def expected_from_edl(transcript: dict, edl: dict) -> str:
     這裡用同一套規則:重疊就算留下,算給重疊最多的那一段。兩支工具對「哪些字留著」才一致。"""
     words = [w for w in transcript.get("words", []) if w.get("type") != "spacing"]
     ranges = edl.get("ranges", [])
+    multi = any("_src" in w for w in words)     # 好幾支素材:字只能配到自己那支的 range(秒數會撞)
     kept: list[list[dict]] = [[] for _ in ranges]
     for w in words:
         ws, we = float(w["start"]), float(w["end"])
         best = None
         for i, r in enumerate(ranges):
+            if multi and w["_src"] != r["source"]:
+                continue
             ov = min(we, float(r["end"]) - EDGE_GUARD) - max(ws, float(r["start"]))
             if ov > 0 and (best is None or ov > best[0]):
                 best = (ov, i)
         if best is not None:
             kept[best[1]].append(w)
     return "".join((w.get("text") or "") for seg in kept for w in seg)
+
+
+def load_transcript(path: Path, edl: dict) -> dict:
+    """單支素材 = 一份 JSON;好幾支 = transcripts/ 資料夾,照 edl 的 sources 檔名各讀一份,每個字記下是哪支的。"""
+    if path.is_file():
+        used = {r["source"] for r in edl.get("ranges", [])}
+        if len(used) > 1:
+            sys.exit(f"這支用了 {len(used)} 支素材,逐字稿要給資料夾(transcripts/),不是單一檔案,不然秒數會配錯")
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    words, langs, missing = [], [], []
+    for name in dict.fromkeys(r["source"] for r in edl.get("ranges", [])):
+        f = path / (Path(edl["sources"][name]).stem + ".json")
+        if not f.is_file():
+            missing.append(f.name)
+            continue
+        t = json.loads(f.read_text(encoding="utf-8-sig"))
+        langs.append(t.get("language"))
+        words += [{**w, "_src": name} for w in t.get("words", [])]
+    if missing:
+        sys.exit(f"{path} 少了這幾支素材的逐字稿:{', '.join(missing)}(先跑 transcribe.py)")
+    return {"words": words, "language": langs[0] if len(set(langs)) == 1 else None}
 
 
 def actual_from_preview(preview: Path, language: str | None) -> tuple[str, list]:
@@ -99,8 +125,8 @@ def _fmt(t: float) -> str:
 def verify(preview: Path, transcript_path: Path, edl_path: Path,
            fixes: dict[str, str] | None, language: str | None,
            min_block: int = 4) -> int:
-    transcript = json.loads(transcript_path.read_text(encoding="utf-8-sig"))
     edl = json.loads(edl_path.read_text(encoding="utf-8-sig"))
+    transcript = load_transcript(transcript_path, edl)
 
     exp_raw = expected_from_edl(transcript, edl)
     act_raw, act_words = actual_from_preview(preview, language)
@@ -135,6 +161,7 @@ def verify(preview: Path, transcript_path: Path, edl_path: Path,
 
     print(f"cut verify — overall similarity {ratio*100:.1f}%")
     print(f"  intended chars: {len(exp)}   heard chars: {len(act)}")
+    save_cut_result(edl_path, preview, mismatches, ratio)
     if not mismatches:
         print("  ✓ no structural seam mismatch (small mishears ignored)")
         return 0
@@ -189,7 +216,7 @@ def main() -> None:
     #   (IMG_2135 實測)。改成跟著逐字稿的語言走。
     language = args.language
     if language is None:
-        t = json.loads(args.transcript.read_text(encoding="utf-8-sig"))
+        t = load_transcript(args.transcript, json.loads(args.edl.read_text(encoding="utf-8-sig")))
         language = t.get("language") if isinstance(t, dict) else None
         if language is None:   # 舊逐字稿沒記語言:中文照舊用 zh,拼音字為主就讓 Whisper 自己判斷
             ws = t["words"] if isinstance(t, dict) else t
