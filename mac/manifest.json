@@ -1,10 +1,10 @@
 {
- "version": "0.8.11",
+ "version": "1.0.0",
  "min_kit_version": 2,
  "files": {
-  "CLAUDE.md": "b524ae5815a1ac70d42a53b74bb96d5e101ede14c82b383c03dd832796e2a3c0",
-  "AGENTS.md": "b524ae5815a1ac70d42a53b74bb96d5e101ede14c82b383c03dd832796e2a3c0",
-  "使用說明.md": "2505761e98b96817ebf8dfd09b4f7bef40e89794a416bfafcf1199bd84bb0416",
+  "CLAUDE.md": "7f84d8c6c7fd74fccf6f4390690792ced5064c8167999303b7af111238579ad6",
+  "AGENTS.md": "7f84d8c6c7fd74fccf6f4390690792ced5064c8167999303b7af111238579ad6",
+  "使用說明.md": "c06c44d17e5839e261fbfb109994ecd84b1fc66e2c14ce28e3679c6b460fbb38",
   "tools/common.py": "ee82aaf2923da84a3b0b26fda969c701463cc9e40f27605cc35742a61dd8458e",
   "tools/finalize.py": "01480f69adff30913fb60cc513d058b92cffa87696942f04b2bdd658e8540b28",
   "tools/pixabay.py": "8ba650047944808306d2cadb4ad63002b82d2a176090c380739a9f36decf8131",
@@ -24,8 +24,8 @@
   "tools/config.json": "03ce53985e3ec05030df37d8011b8d908d93c510c978ab9aab8c163b71023219",
   "tools/PIPELINE-NOTES.md": "4b83cac4cbd90a7ab733391e30741790f0e1107459cc1f0efd16a7bad78a328e",
   "tools/overlay-cards.md": "f67ade7a321f46e4e459cccc1645e8cc2b81e615da3b2113648dd6219dd56ee3",
-  "tools/剪輯原則.md": "2e2ce31d7dc2e9b5bbc4fdcde69f5ace2c09a3fdf0ff8704c71275343c6f2cda",
-  "tools/特效工具箱.md": "5e73c2ce9d6c5bae61f8496862182669ebbb9e27e224f3a993d1ca21b363be7f",
+  "tools/剪輯原則.md": "552ee6123d8f4a154348dc3db653faf10a957468d5efd6fb6a28ba5b7ea39049",
+  "tools/特效工具箱.md": "b2e44de8387c400f3d2cfd111a44099042e676353e1b85f40a778f486ef08429",
   "tools/freecut/helpers/check_broll_gaps.py": "48e5673505f52e78fdbaaff825f479ba415a77ee74e2756858a4e218037f9411",
   "tools/freecut/helpers/creative_inject.py": "1866f8e4e0e25bf8ec9b80bbe606a0728bde52537f3783a68f6cf1d8962ff828",
   "tools/freecut/helpers/cutlist_to_edl.py": "dc28ad7fd3d6f8f7270a1d95835adf68efe31a49df0eb195ec0b561fa4018f64",
@@ -37,7 +37,7 @@
   "tools/freecut/helpers/lines_to_captions.py": "a0e4a24955e730e529835bd57034e0a1efaa2280ea585c51c745511e971269f3",
   "tools/freecut/helpers/make_cover.py": "ce321e8bffd9efea0bdf7474b8729af866b50ebf760309dce13cc0d16d4ce650",
   "tools/freecut/helpers/make_review_page.py": "4f21a0155b6353bbdedc8bc1926da4d36ce57e011d905d61d0da486b1e21cd07",
-  "tools/freecut/helpers/make_style_page.py": "36c4db50e4ef257d926de81558c4df7a62e4f16f64f927c7b8334b709040e5b3",
+  "tools/freecut/helpers/make_style_page.py": "3c96dbda4635417b54048b2f6f44c904e67cf93092aa3759e7fb7bc807825b5e",
   "tools/freecut/helpers/open_file.py": "db4c57cc6b33a78c6eaea4229e5b702c53447526e52030597393a2027e0d19bc",
   "tools/freecut/helpers/overlays.py": "436fef9dad0a8170451d6e97808158da2b7c5cd95245cb9e7f9e5dbb4affe59f",
   "tools/freecut/helpers/pack_transcripts.py": "f6f8f9b011c7de44b92c9bb2c92871209f156db2781c95683de1cd45fe95c59e",
@@ -70,15 +70,15 @@
   "tools/overlays/ig-follow.html": "7448a1048ac2fc55d4fabe3807e1dd6078a9aec23d596ffc3d1a22fb505979be",
   "tools/overlays/light-leak.html": "ff7a2d8bc35a06c1ad6b8bcf1ecdd124f80172b7d1bda21867835551e8c500e1",
   "tools/overlays/notification.html": "372951765983ec25e08ec64fb6b38b185f471debb1d27bc7816d08167530ea45",
-  ".claude/skills/ai-edit/SKILL.md": "76d376a0f7f5c84464fe3b8cbc0f320cdcb9091957ecb339f29ad9d48cbec167",
+  ".claude/skills/ai-edit/SKILL.md": "24a8f366d1054f65c9d125e317d876a5a7cc79f294ad3b9ed4262ee9dca51056",
   ".claude/skills/long-video-cutlist/SKILL.md": "15db278db90b23f04a6c2695153d504b1c2fef26f94ff1b1927b9053f8b237d8",
   ".claude/skills/long-video-cutlist/reference/core-method.md": "eae0d0051f8870356b2ebb0d06d8a9475728d1c4bac388f1e850fd8452a3b9d9",
   ".claude/skills/long-video-cutlist/reference/cutlist-template.html": "bc5d31bbdf436e6721c4905851cf53a0575c7002701fbb1e9a8196ce123dda6a",
-  ".agents/skills/ai-edit/SKILL.md": "76d376a0f7f5c84464fe3b8cbc0f320cdcb9091957ecb339f29ad9d48cbec167",
+  ".agents/skills/ai-edit/SKILL.md": "24a8f366d1054f65c9d125e317d876a5a7cc79f294ad3b9ed4262ee9dca51056",
   ".agents/skills/long-video-cutlist/SKILL.md": "15db278db90b23f04a6c2695153d504b1c2fef26f94ff1b1927b9053f8b237d8",
   ".agents/skills/long-video-cutlist/reference/core-method.md": "eae0d0051f8870356b2ebb0d06d8a9475728d1c4bac388f1e850fd8452a3b9d9",
   ".agents/skills/long-video-cutlist/reference/cutlist-template.html": "bc5d31bbdf436e6721c4905851cf53a0575c7002701fbb1e9a8196ce123dda6a",
-  "素材庫/預設包/對照表.md": "7ffefa4aecb20da61dcf9d4db6e7a0df137532b2eb3083bf0f8216fab3ab3684",
+  "素材庫/預設包/對照表.md": "27b6f911d5b95a144f17714c8798ee7090c8540f84fa83744c7d841d27b2290d",
   "素材庫/預設包/畫面動作×音效.md": "a3f809c211a353129c3916680f8d80bc38953ef75a14743688f65737137ead9c",
   "素材庫/預設包/背景音樂/comedy-搞笑.mp3": "e31680a9ed6af438f698ca728c16fc853277f50270f549fa337e0e80c8caec9f",
   "素材庫/預設包/背景音樂/comedy-賤賤的.mp3": "d08787e4b3c07bc6de136db2c5bc05220a94717abdcc9a2219bed5452289bd3a",
@@ -108,6 +108,7 @@
   "素材庫/預設包/音效/2-介面科技/notification-sound.mp3": "1574c1bec4028762b3ece704c687a64c33c58ab8afba9d669e454fdcabf8b621",
   "素材庫/預設包/音效/2-介面科技/ping.mp3": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
   "素材庫/預設包/音效/2-介面科技/toggle.mp3": "aa99b31ec4237bdffeacee633bc8d5985030051e1d9f3521982b2d2b35109562",
+  "素材庫/預設包/音效/2-介面科技/tv-off.mp3": "a06527f32ae0f0d618d219c8133ba64539f18a2aad2e905a2ff0357e4d9e774a",
   "素材庫/預設包/音效/3-轉場/camera-focus.mp3": "488400047039fb8efdff3a53d3300db4706ed03df05e71c07c267e5fad84a065",
   "素材庫/預設包/音效/3-轉場/camera-shutter.mp3": "8eb430bb6c2e1745b6d981a3f721b88ef01e116db2a5dd458d81f8b0b1f69d60",
   "素材庫/預設包/音效/3-轉場/deep-woosh.mp3": "347d79b791391bf80ce5e955e587d4f3940464d96c88621a8c688bc36d0be04a",
@@ -162,9 +163,9 @@
   "素材庫/預設包/音效/7-遊戲/level-up.mp3": "63feed20debcb91248522e51d65538f13a82df7fdd578dee1716f5ea0b3a2b8a",
   "素材庫/預設包/音效/7-遊戲/pixelated-explosions.mp3": "fd98d96cd4f9e9b683e25a35e7b70adcd99603f76066291fadb7a94c43f8ea8c",
   "素材庫/預設包/音效/7-遊戲/power-up.mp3": "e39fa78465db6009fefb8ac05f6c73c912d8869eb3918e75fa9ff77242803dd5",
-  "素材庫/預設包/音效/來源與授權.md": "a5a4057b1771a7536922fe069929a800eb28c9233db9836b57021744307e971f",
+  "素材庫/預設包/音效/來源與授權.md": "13fbcb29f1e731bd962605e3fb85837ed855fbe58d2b6993f7f16a173fbabe28",
   "審片.html": "647719a31ff37940f691d099a0a33e27e535cc251cdfebb5e53a7a82fe3d868d",
-  "風格室.html": "6ef3a112c9bce8557efd88b89644e8fa986a6512524ca49eddbf94c253ed4bb8"
+  "風格室.html": "43d96bd247459eeefa73ab3a9110667a53274445e467b024363a7544dc7566ac"
  },
  "known": {
   "CLAUDE.md": [
@@ -175,7 +176,8 @@
    "56d7ba59a2674360",
    "5973713494894b30",
    "6444d29e371bdf6b",
-   "b524ae5815a1ac70"
+   "b524ae5815a1ac70",
+   "7f84d8c6c7fd74fc"
   ],
   "AGENTS.md": [
    "015751d6b0903152",
@@ -185,13 +187,15 @@
    "56d7ba59a2674360",
    "5973713494894b30",
    "6444d29e371bdf6b",
-   "b524ae5815a1ac70"
+   "b524ae5815a1ac70",
+   "7f84d8c6c7fd74fc"
   ],
   "使用說明.md": [
    "2505761e98b96817",
    "29d3bf54ef401c10",
    "f0338cfff1b8bf17",
-   "f3685d012aab4de1"
+   "f3685d012aab4de1",
+   "c06c44d17e5839e2"
   ],
   "tools/common.py": [
    "ee82aaf2923da84a"
@@ -270,7 +274,8 @@
   ],
   "tools/剪輯原則.md": [
    "0f51110e1ee6033b",
-   "2e2ce31d7dc2e9b5"
+   "2e2ce31d7dc2e9b5",
+   "552ee6123d8f4a15"
   ],
   "tools/特效工具箱.md": [
    "1ec0a0e4264c2132",
@@ -283,7 +288,8 @@
    "78aefb7f94bc6a55",
    "83547b1b368b6381",
    "ffeb096768025ad3",
-   "5e73c2ce9d6c5bae"
+   "5e73c2ce9d6c5bae",
+   "b2e44de8387c400f"
   ],
   "tools/freecut/helpers/check_broll_gaps.py": [
    "48e5673505f52e78"
@@ -333,7 +339,8 @@
    "4f21a0155b6353bb"
   ],
   "tools/freecut/helpers/make_style_page.py": [
-   "36c4db50e4ef257d"
+   "36c4db50e4ef257d",
+   "3c96dbda4635417b"
   ],
   "tools/freecut/helpers/open_file.py": [
    "db4c57cc6b33a78c"
@@ -403,7 +410,8 @@
    "fce5d670370b1f7d"
   ],
   "tools/freecut/helpers/finalize.sh": [
-   "a26ca429455b0878"
+   "a26ca429455b0878",
+   "3940f2574e29eabc"
   ],
   "tools/freecut/helpers/send_report.sh": [
    "4767eef6a7b3d68b"
@@ -468,7 +476,8 @@
    "82f4001f10b51b59",
    "8669de04728e6d24",
    "3c6a7c950d23e057",
-   "76d376a0f7f5c844"
+   "76d376a0f7f5c844",
+   "24a8f366d1054f65"
   ],
   ".claude/skills/long-video-cutlist/SKILL.md": [
    "15db278db90b23f0",
@@ -493,7 +502,8 @@
    "6141b98dc5c39bfb",
    "8669de04728e6d24",
    "3c6a7c950d23e057",
-   "76d376a0f7f5c844"
+   "76d376a0f7f5c844",
+   "24a8f366d1054f65"
   ],
   ".agents/skills/long-video-cutlist/SKILL.md": [
    "15db278db90b23f0",
@@ -510,7 +520,8 @@
    "7ffefa4aecb20da6",
    "a5bc20a2618730db",
    "cb8b3b38147d7a5e",
-   "d9b4d80845c35082"
+   "d9b4d80845c35082",
+   "27b6f911d5b95a14"
   ],
   "素材庫/預設包/畫面動作×音效.md": [
    "2ea38e1c892eab6e",
@@ -601,6 +612,9 @@
   ],
   "素材庫/預設包/音效/2-介面科技/toggle.mp3": [
    "aa99b31ec4237bdf"
+  ],
+  "素材庫/預設包/音效/2-介面科技/tv-off.mp3": [
+   "a06527f32ae0f0d6"
   ],
   "素材庫/預設包/音效/3-轉場/camera-focus.mp3": [
    "488400047039fb8e"
@@ -766,14 +780,16 @@
   ],
   "素材庫/預設包/音效/來源與授權.md": [
    "a5a4057b1771a753",
-   "b8cdf20110a8b1a6"
+   "b8cdf20110a8b1a6",
+   "13fbcb29f1e731bd"
   ],
   "審片.html": [
    "d0bf7edca52a06de",
    "647719a31ff37940"
   ],
   "風格室.html": [
-   "6ef3a112c9bce855"
+   "6ef3a112c9bce855",
+   "43d96bd247459eee"
   ]
  }
 }

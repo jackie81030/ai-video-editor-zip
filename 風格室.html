@@ -120,6 +120,7 @@
   const TEXTS = [WHITE, CREAM, YELLOW, PINK, BLUE, BLACK];
   const DARKS = [["#000000", "純黑"], WHITE, ["#1E3A5F", "深藍"], ["#5A2A2A", "酒紅"], PINK, YELLOW];
   // 欄位名字跟 gen_captions 的參數一樣,複製出去不用再翻譯
+  const COVER = D.igCover || Math.round(D.h * .11);   // IG 帳號那一行真正蓋到的高度;字幕預設位置還是 safeBottom
   const S = { ...D.start, sub_bottom: D.safeBottom, grade: "auto", ...D.current };
   // 陰影、底框、描邊擇一。換走再換回來,還是剛剛調的樣子
   const keep = { box: S.box || "#000000@70", stroke: S.stroke || "#000000", shadow: S.shadow || 80 };
@@ -180,7 +181,7 @@
     const a = photo(S, c, k), sub = el("div", "sub");
     sub.style.cssText = `bottom:${S.sub_bottom}px;font-family:${famOf(S.font)};font-weight:${D.fonts[S.font].weight};font-size:${fit(S, c)}px`;
     sub.append(line(S, c.text, c.hl)); a.append(sub);
-    const ig = el("div", igOn ? "show" : "", "IG 的帳號和按鈕會蓋到這裡"); ig.id = "ig"; ig.style.height = D.safeBottom * k + "px";
+    const ig = el("div", igOn ? "show" : "", "IG 的帳號會蓋到這裡"); ig.id = "ig"; ig.style.height = COVER * k + "px";
     m.replaceChildren(a, ig);
   };
 
@@ -250,7 +251,7 @@
     boxmix: [() => S.box && boxMix(S.box), (v) => v + "%", (v) => { S.box = boxColor(S.box) + "@" + v; }],
     box_pad: [() => S.box_pad, (v) => v], box_radius: [() => S.box_radius, (v) => v ? v : "直角"],
     stroke_width: [() => S.stroke_width, (v) => v], font_size: [() => S.font_size, (v) => v],
-    sub_bottom: [() => S.sub_bottom, (v) => v < D.safeBottom - 9 ? "會被蓋" : v < D.safeBottom + 10 ? "標準" : "往上"],
+    sub_bottom: [() => S.sub_bottom, (v) => v < COVER + 10 ? "會被蓋" : v < D.safeBottom - 9 ? "往下" : v < D.safeBottom + 10 ? "標準" : "往上"],
     mix: [() => gradeMix(S.grade), (v) => v + "%", (v) => { S.grade = gradeBase(S.grade) + (v === 100 ? "" : "@" + v); }],
   };
   const gradeText = () => gradeName() + (gradeMix(S.grade) === 100 ? "" : " " + gradeMix(S.grade) + "%");
@@ -261,7 +262,7 @@
     $("copy").textContent = "複製這組風格";
   };
   const range = (id, lo, hi, now) => { $(id).min = Math.min(lo, now); $(id).max = Math.max(hi, now); };   // 上次存的比較極端也放得下
-  range("font_size", 44, 100, S.font_size); range("sub_bottom", D.safeBottom, D.safeBottom + Math.round(D.h * .0208) * 10, S.sub_bottom);
+  range("font_size", 44, 100, S.font_size); range("sub_bottom", COVER + 10, D.safeBottom + Math.round(D.h * .0208) * 10, S.sub_bottom);
   range("box_pad", 10, 60, S.box_pad); range("box_radius", 0, 60, S.box_radius); range("stroke_width", 1, 12, S.stroke_width);
   for (const [id, [, , put]] of Object.entries(SLIDERS)) {
     $(id).oninput = (e) => { const v = +e.target.value; if (put) put(v); else S[id] = v; igOn = id === "sub_bottom"; drawMain(); nums(); };

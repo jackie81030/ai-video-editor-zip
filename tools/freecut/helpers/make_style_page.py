@@ -213,7 +213,9 @@ def main() -> int:
 
     data = {"w": vw, "h": vh, "shots": shots, "fonts": fonts, "grades": [(g, n, NOTES.get(n, "")) for g, n in grades],
             "start": START,
-            "safeBottom": round(vh * 0.235), "safeRight": round(vw * 0.11), "current": cur, "raw": raw}
+            "safeBottom": round(vh * 0.235),
+            "igCover": round(vh * 0.11),   # iPhone 實際畫面量到:帳號那一行從底部往上約 10.7% 開始
+            "safeRight": round(vw * 0.11), "current": cur, "raw": raw}
     tpl = (KIT / "風格室.html").read_text(encoding="utf-8")
     if MARK not in tpl:
         print("[X] 風格室.html 裡找不到資料標記(舊版?先更新工具包)")
